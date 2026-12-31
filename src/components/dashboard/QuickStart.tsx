@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle, X } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 export interface QuickStartStep {
   label: string;
@@ -32,14 +33,14 @@ export function QuickStart({ title, steps, onDismiss }: QuickStartProps) {
             >
               <Icon className={done ? 'h-3.5 w-3.5 text-primary' : 'h-3.5 w-3.5 text-muted'} aria-hidden="true" />
               <span>{i + 1}. {label}</span>
-              {done && <span className="sr-only">(مكتملة)</span>}
+              {done && <span className="sr-only">{t('(مكتملة)')}</span>}
             </button>
           );
         })}
       </div>
       <button
         type="button"
-        aria-label="إخفاء قائمة البداية السريعة"
+        aria-label={t('إخفاء قائمة البداية السريعة')}
         onClick={onDismiss}
         className="cursor-pointer rounded p-1 text-muted hover:text-ink"
       >

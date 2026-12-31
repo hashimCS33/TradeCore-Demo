@@ -11,6 +11,7 @@ import type {
   Supplier,
   Warehouse,
 } from '@/types/trade';
+import { dateLocale, t } from '@/lib/i18n';
 
 export interface BackendWarehouseDto {
   id: string;
@@ -315,9 +316,9 @@ export async function fetchWorkspaceSnapshot(
   const salesInvoices: SalesInvoiceRecord[] = saleDtos.map((s) => ({
     id: s.id,
     customerId: s.customerId,
-    customerName: custNameById.get(s.customerId) ?? 'عميل',
+    customerName: custNameById.get(s.customerId) ?? t('عميل'),
     warehouseId: s.warehouseId,
-    warehouseName: whNameById.get(s.warehouseId) ?? 'مخزن',
+    warehouseName: whNameById.get(s.warehouseId) ?? t('مخزن'),
     packSummary: s.invoiceNumber,
     currency: s.currencyCode,
     total: s.totalAmount,
@@ -332,9 +333,9 @@ export async function fetchWorkspaceSnapshot(
     id: p.id,
     invoiceNumber: p.invoiceNumber,
     supplierId: p.supplierId,
-    supplierName: supNameById.get(p.supplierId) ?? 'مورد',
+    supplierName: supNameById.get(p.supplierId) ?? t('مورد'),
     warehouseId: p.warehouseId,
-    warehouseName: whNameById.get(p.warehouseId) ?? 'مخزن',
+    warehouseName: whNameById.get(p.warehouseId) ?? t('مخزن'),
     currency: p.currencyCode,
     total: p.totalAmount,
     paid: p.paidAmount,
@@ -345,7 +346,7 @@ export async function fetchWorkspaceSnapshot(
   }));
 
   const ledgerEntries: LedgerEntry[] = saleDtos.map((s) => {
-    const custName = custNameById.get(s.customerId) ?? 'عميل';
+    const custName = custNameById.get(s.customerId) ?? t('عميل');
     const paidPct = s.totalAmount > 0 ? Math.round((s.paidAmount / s.totalAmount) * 100) : 100;
     const isRisk = s.creditOverrideApproved || s.remainingAmount > 0;
     const tags: Array<'iqd' | 'usd' | 'risk'> = [s.currencyCode === 'USD' ? 'usd' : 'iqd'];
@@ -353,19 +354,19 @@ export async function fetchWorkspaceSnapshot(
     return {
       id: s.invoiceNumber,
       partyName: custName,
-      partyMeta: `${whNameById.get(s.warehouseId) ?? 'مخزن'} · ${new Date(s.createdAtUtc).toLocaleDateString('ar-IQ')}`,
+      partyMeta: `${whNameById.get(s.warehouseId) ?? t('مخزن')} · ${new Date(s.createdAtUtc).toLocaleDateString(dateLocale())}`,
       initials: custName.slice(0, 2),
       currency: s.currencyCode,
       total: s.totalAmount,
       paidPercent: paidPct,
       remaining: s.remainingAmount,
       statusLabel: s.isReturned
-        ? 'مرتجع بيع'
+        ? t('مرتجع بيع')
         : s.creditOverrideApproved
-          ? 'تجاوز سقف (معتمد)'
+          ? t('تجاوز سقف (معتمد)')
           : s.remainingAmount === 0
-            ? 'مدفوعة بالكامل'
-            : 'آجل',
+            ? t('مدفوعة بالكامل')
+            : t('آجل'),
       statusTone: s.isReturned ? 'warn' : s.creditOverrideApproved ? 'danger' : s.remainingAmount === 0 ? 'ok' : 'warn',
       tags,
       overrideApproved: s.creditOverrideApproved,
@@ -417,7 +418,7 @@ export async function fetchCustomerStatement(
   return {
     currentBalance: dto.currentBalance,
     rows: dto.lines.map((l) => ({
-      date: new Date(l.createdAtUtc).toLocaleDateString('ar-IQ'),
+      date: new Date(l.createdAtUtc).toLocaleDateString(dateLocale()),
       description: `${l.description} (${l.referenceNumber})`,
       debit: l.debit,
       credit: l.credit,

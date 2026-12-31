@@ -23,6 +23,7 @@ import type {
   PurchaseInvoiceRecord,
   Supplier,
 } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 export interface PurchasesSuppliersViewProps {
   purchases: ReadonlyArray<PurchaseInvoiceRecord>;
@@ -180,22 +181,22 @@ export function PurchasesSuppliersView({
   };
 
   return (
-    <section id="view-purchases" aria-label="المشتريات والموردون" className="flex flex-col gap-5">
+    <section id="view-purchases" aria-label={t('المشتريات والموردون')} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-[22px] font-extrabold tracking-[-0.015em] text-ink">
-            فواتير الشراء وذمم الموردين
+            {t('فواتير الشراء وذمم الموردين')}
           </h1>
           <p className="m-0 mt-0.5 text-[13px] text-muted">
-            تابع الشحنات المستلمة ومدفوعات الموردين والإشعارات الدائنة.
+            {t('تابع الشحنات المستلمة ومدفوعات الموردين والإشعارات الدائنة.')}
           </p>
         </div>
         <div className="print-hide flex flex-wrap gap-2">
-          {allowManagePurchases && <Button onClick={openAddSupplierModal}>+ إضافة مورد</Button>}
-          {allowSupplierPayment && <Button disabled={!suppliers.length} onClick={() => setSupPayOpen(true)}>+ دفعة لمورد</Button>}
+          {allowManagePurchases && <Button onClick={openAddSupplierModal}>{t('+ إضافة مورد')}</Button>}
+          {allowSupplierPayment && <Button disabled={!suppliers.length} onClick={() => setSupPayOpen(true)}>{t('+ دفعة لمورد')}</Button>}
           {allowManagePurchases && (
             <Button variant="primary" onClick={onOpenNewPurchase}>
-              + فاتورة شراء
+              {t('+ فاتورة شراء')}
             </Button>
           )}
         </div>
@@ -206,44 +207,44 @@ export function PurchasesSuppliersView({
           role="note"
           className="rounded-[var(--radius-panel)] border border-border bg-surface-sub px-3.5 py-2.5 text-[12.5px] font-semibold text-muted"
         >
-          صلاحية العرض فقط: إنشاء فواتير الشراء وإدارة الموردين متاح للمالك ومدير المخزن، بينما الإلغاء وصرف الموردين للمالك فقط.
+          {t('صلاحية العرض فقط: إنشاء فواتير الشراء وإدارة الموردين متاح للمالك ومدير المخزن، بينما الإلغاء وصرف الموردين للمالك فقط.')}
         </div>
       )}
 
       <Card>
-        <TableTools title="فواتير الصفحة" placeholder="المورد، المخزن أو رقم الشراء" count={ordersRows.length} {...orders.controls} options={[...[{ id: 'IQD', label: 'دينار عراقي' }, { id: 'USD', label: 'دولار أمريكي' }], {id:'unallocated', label:'لم تُبع'}, {id:'partially_sold', label:'بيع جزئي'}, {id:'voided', label:'ملغاة'}, {id:'credit_note', label:'إشعار دائن'}]} />
+        <TableTools title={t('فواتير الصفحة')} placeholder={t('المورد، المخزن أو رقم الشراء')} count={ordersRows.length} {...orders.controls} options={[...[{ id: 'IQD', label: t('دينار عراقي') }, { id: 'USD', label: t('دولار أمريكي') }], {id:'unallocated', label:t('لم تُبع')}, {id:'partially_sold', label:t('بيع جزئي')}, {id:'voided', label:t('ملغاة')}, {id:'credit_note', label:t('إشعار دائن')}]} />
         <div
           className="w-full overflow-x-auto"
           tabIndex={0}
           role="region"
-          aria-label="جدول فواتير الشراء وذمم الموردين"
+          aria-label={t('جدول فواتير الشراء وذمم الموردين')}
         >
           <table className="w-full border-collapse text-[13px]">
             <thead>
               <tr>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  رقم الشراء
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('رقم الشراء')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  المورد
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('المورد')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  المخزن
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('المخزن')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  العملة
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('العملة')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  الإجمالي
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('الإجمالي')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  المتبقي للمورد
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('المتبقي للمورد')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  حالة البضاعة
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('حالة البضاعة')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  إجراء
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('إجراء')}
                 </th>
               </tr>
             </thead>
@@ -254,32 +255,32 @@ export function PurchasesSuppliersView({
                   key={pur.id}
                   className="border-b border-border last:border-b-0 hover:bg-surface-sub"
                 >
-                  <td data-label="رقم الشراء" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-label={t('رقم الشراء')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     <span className="num font-bold">{pur.invoiceNumber ?? pur.id}</span>{' '}
-                    <Badge tone="iqd">{pur.itemCount} أصناف</Badge>
+                    <Badge tone="iqd">{t('{0} أصناف', pur.itemCount)}</Badge>
                   </td>
-                  <td data-label="المورد" className="whitespace-nowrap px-3.5 py-2.5 align-middle"><bdi>{pur.supplierName}</bdi></td>
-                  <td data-label="المخزن" className="whitespace-nowrap px-3.5 py-2.5 align-middle">{pur.warehouseName}</td>
-                  <td data-label="العملة" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-label={t('المورد')} className="whitespace-nowrap px-3.5 py-2.5 align-middle"><bdi>{pur.supplierName}</bdi></td>
+                  <td data-label={t('المخزن')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">{pur.warehouseName}</td>
+                  <td data-label={t('العملة')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     <Badge tone={pur.currency === 'USD' ? 'usd' : 'iqd'}>
-                      {pur.currency === 'USD' ? 'USD' : 'د.ع'}
+                      {pur.currency === 'USD' ? 'USD' : t('د.ع')}
                     </Badge>
                   </td>
-                  <td data-label="الإجمالي" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                  <td data-label={t('الإجمالي')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                     <span className="num">{formatMoney(pur.total, pur.currency)}</span>
                   </td>
-                  <td data-label="المتبقي" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                  <td data-label={t('المتبقي')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                     <span className={pur.remaining > 0 ? 'num font-bold text-warn' : 'num'}>
                       {formatMoney(pur.remaining, pur.currency)}
                     </span>
                   </td>
-                  <td data-label="حالة البضاعة" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
-                    {pur.status === 'unallocated' && <Badge tone="ok">لم يُبع منها بعد</Badge>}
-                    {pur.status === 'partially_sold' && <Badge tone="warn">تم بيع جزء منها</Badge>}
-                    {pur.status === 'voided' && <Badge tone="danger">ملغاة</Badge>}
-                    {pur.status === 'credit_note' && <Badge tone="iqd">إشعار دائن مُصدر</Badge>}
+                  <td data-label={t('حالة البضاعة')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    {pur.status === 'unallocated' && <Badge tone="ok">{t('لم يُبع منها بعد')}</Badge>}
+                    {pur.status === 'partially_sold' && <Badge tone="warn">{t('تم بيع جزء منها')}</Badge>}
+                    {pur.status === 'voided' && <Badge tone="danger">{t('ملغاة')}</Badge>}
+                    {pur.status === 'credit_note' && <Badge tone="iqd">{t('إشعار دائن مُصدر')}</Badge>}
                   </td>
-                  <td data-label="إجراء" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-col="action" data-label={t('إجراء')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     {pur.status === 'unallocated' ? (
                       allowVoidOrReturn ? (
                         <div className="flex flex-wrap gap-1.5">
@@ -289,12 +290,12 @@ export function PurchasesSuppliersView({
                               onClick={() =>
                                 setConfirmAction({
                                   id: pur.id,
-                                  title: `إلغاء فاتورة الشراء ${pur.invoiceNumber ?? pur.id}`,
-                                  body: 'سيتم عكس الكميات المستلمة بالكامل واستعادة متوسط التكلفة السابق بدقة وإلغاء ذمة الفاتورة غير المسددة.',
+                                  title: t('إلغاء فاتورة الشراء {0}', pur.invoiceNumber ?? pur.id),
+                                  body: t('سيتم عكس الكميات المستلمة بالكامل واستعادة متوسط التكلفة السابق بدقة وإلغاء ذمة الفاتورة غير المسددة.'),
                                 })
                               }
                             >
-                              إلغاء الفاتورة
+                              {t('إلغاء الفاتورة')}
                             </Button>
                           )}
                           <Button
@@ -302,16 +303,16 @@ export function PurchasesSuppliersView({
                             onClick={() =>
                               openCreditNote(
                                 pur,
-                                `إشعار دائن مؤكد لـ ${pur.invoiceNumber ?? pur.id}`,
-                                `تأكيد إصدار إشعار دائن من المورد بكامل مبلغ الفاتورة (${formatMoney(pur.total, pur.currency)}) مع الاحتفاظ بالرصيد الدائن للمورد عند وجود دفعات سابقة.`,
+                                t('إشعار دائن مؤكد لـ {0}', pur.invoiceNumber ?? pur.id),
+                                t('تأكيد إصدار إشعار دائن من المورد بكامل مبلغ الفاتورة ({0}) مع الاحتفاظ بالرصيد الدائن للمورد عند وجود دفعات سابقة.', formatMoney(pur.total, pur.currency)),
                               )
                             }
                           >
-                            مرتجع / إشعار دائن
+                            {t('مرتجع / إشعار دائن')}
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-[12px] text-muted">للمالك فقط</span>
+                        <span className="text-[12px] text-muted">{t('للمالك فقط')}</span>
                       )
                     ) : pur.status === 'partially_sold' ? (
                       allowVoidOrReturn ? (
@@ -320,18 +321,18 @@ export function PurchasesSuppliersView({
                           onClick={() =>
                             openCreditNote(
                               pur,
-                              `مرتجع مشتريات / إشعار دائن لـ ${pur.invoiceNumber ?? pur.id}`,
-                              `تم بيع جزء من هذه الشحنة سابقاً، لذا لا يمكن إلغاء الفاتورة مباشرة. تأكيد إصدار إشعار دائن من المورد بكامل مبلغ الفاتورة (${formatMoney(pur.total, pur.currency)}).`,
+                              t('مرتجع مشتريات / إشعار دائن لـ {0}', pur.invoiceNumber ?? pur.id),
+                              t('تم بيع جزء من هذه الشحنة سابقاً، لذا لا يمكن إلغاء الفاتورة مباشرة. تأكيد إصدار إشعار دائن من المورد بكامل مبلغ الفاتورة ({0}).', formatMoney(pur.total, pur.currency)),
                             )
                           }
                         >
-                          مرتجع / إشعار دائن
+                          {t('مرتجع / إشعار دائن')}
                         </Button>
                       ) : (
-                        <span className="text-[12px] text-muted">للمالك فقط</span>
+                        <span className="text-[12px] text-muted">{t('للمالك فقط')}</span>
                       )
                     ) : (
-                      <span className="text-[12px] text-muted">تمت التسوية</span>
+                      <span className="text-[12px] text-muted">{t('تمت التسوية')}</span>
                     )}
                   </td>
                 </tr>
@@ -342,7 +343,7 @@ export function PurchasesSuppliersView({
         {pagination && onPageChange && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-[12.5px] text-muted">
             <span className="num">
-              صفحة {pagination.page} من {pagination.totalPages} (إجمالي {pagination.totalCount} فاتورة شراء)
+              {t('صفحة {0} من {1} (إجمالي {2} فاتورة شراء)', pagination.page, pagination.totalPages, pagination.totalCount)}
             </span>
             <div className="flex gap-1.5">
               <Button
@@ -350,14 +351,14 @@ export function PurchasesSuppliersView({
                 disabled={pagination.page <= 1}
                 onClick={() => onPageChange(pagination.page - 1)}
               >
-                السابق
+                {t('السابق')}
               </Button>
               <Button
                 size="sm"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => onPageChange(pagination.page + 1)}
               >
-                التالي
+                {t('التالي')}
               </Button>
             </div>
           </div>
@@ -365,30 +366,30 @@ export function PurchasesSuppliersView({
       </Card>
 
       <Card id="suppliers-list" tabIndex={-1}>
-        <TableTools title="دليل الموردين والأرصدة المستحقة" placeholder="المورد أو جهة الاتصال" count={vendorsRows.length} {...vendors.controls} />
+        <TableTools title={t('دليل الموردين والأرصدة المستحقة')} placeholder={t('المورد أو جهة الاتصال')} count={vendorsRows.length} {...vendors.controls} />
         <div
           className="w-full overflow-x-auto"
           tabIndex={0}
           role="region"
-          aria-label="جدول دليل الموردين"
+          aria-label={t('جدول دليل الموردين')}
         >
           <table className="w-full border-collapse text-[13px]">
             <thead>
               <tr>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  المورد
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('المورد')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  التواصل
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('التواصل')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  المستحق (د.ع)
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('المستحق (د.ع)')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  المستحق (USD)
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('المستحق (USD)')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  إجراء
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('إجراء')}
                 </th>
               </tr>
             </thead>
@@ -396,28 +397,28 @@ export function PurchasesSuppliersView({
               {!vendorsRows.length && <EmptyRows columns={5} filtered={Boolean(vendors.filter || vendors.controls.query)} />}
               {vendorsRows.map((s) => (
                 <tr key={s.id} className="border-b border-border last:border-b-0 hover:bg-surface-sub">
-                  <td data-label="المورد" className="whitespace-nowrap px-3.5 py-2.5 font-semibold text-ink">{s.name}</td>
-                  <td data-label="التواصل" className="whitespace-nowrap px-3.5 py-2.5 text-muted">{s.contact || '—'}</td>
-                  <td data-label="المستحق بالدينار" className="num whitespace-nowrap px-3.5 py-2.5 text-left">
+                  <td data-label={t('المورد')} className="whitespace-nowrap px-3.5 py-2.5 font-semibold text-ink">{s.name}</td>
+                  <td data-label={t('التواصل')} className="whitespace-nowrap px-3.5 py-2.5 text-muted">{s.contact || '—'}</td>
+                  <td data-label={t('المستحق بالدينار')} className="num whitespace-nowrap px-3.5 py-2.5 to-end">
                     {formatMoney(s.iqdPayable, 'IQD')}
                   </td>
-                  <td data-label="المستحق بالدولار" className="num whitespace-nowrap px-3.5 py-2.5 text-left">
+                  <td data-label={t('المستحق بالدولار')} className="num whitespace-nowrap px-3.5 py-2.5 to-end">
                     {formatMoney(s.usdPayable, 'USD')}
                   </td>
-                  <td data-label="إجراء" className="whitespace-nowrap px-3.5 py-2.5">
+                  <td data-col="action" data-label={t('إجراء')} className="whitespace-nowrap px-3.5 py-2.5">
                     <div className="flex gap-1.5">
                       {allowManagePurchases && onUpdateSupplier && (
                         <Button size="sm" data-edit-sup={s.id} onClick={() => openEditSupplierModal(s)}>
-                          تعديل
+                          {t('تعديل')}
                         </Button>
                       )}
                       {allowArchiveSupplier && onArchiveSupplier && (
                         <Button size="sm" data-archive-sup={s.id} onClick={() => setArchiveSupplierTarget(s)}>
-                          أرشفة
+                          {t('أرشفة')}
                         </Button>
                       )}
                       {!allowManagePurchases && !allowArchiveSupplier && (
-                        <span className="text-[12px] text-muted">عرض فقط</span>
+                        <span className="text-[12px] text-muted">{t('عرض فقط')}</span>
                       )}
                     </div>
                   </td>
@@ -432,15 +433,15 @@ export function PurchasesSuppliersView({
       <AppDialog
         open={supPayOpen}
         onOpenChange={setSupPayOpen}
-        title="تسجيل سند صرف لمورد"
+        title={t('تسجيل سند صرف لمورد')}
         mode="modal"
         widthClassName="max-w-[440px]"
         contentId="supplierPayModal"
         footer={
           <>
-            <span className="text-[11.5px] text-muted">حماية تلقائية من تكرار السند</span>
+            <span className="text-[11.5px] text-muted">{t('حماية تلقائية من تكرار السند')}</span>
             <div className="flex gap-2">
-              <Button onClick={() => setSupPayOpen(false)}>إلغاء</Button>
+              <Button onClick={() => setSupPayOpen(false)}>{t('إلغاء')}</Button>
               <Button
                 variant="primary"
                 disabled={supPaySubmitting}
@@ -470,7 +471,7 @@ export function PurchasesSuppliersView({
                   }
                 }}
               >
-                {supPaySubmitting ? 'جارٍ الحفظ...' : 'حفظ الدفعة'}
+                {supPaySubmitting ? t('جارٍ الحفظ...') : t('حفظ الدفعة')}
               </Button>
             </div>
           </>
@@ -478,7 +479,7 @@ export function PurchasesSuppliersView({
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="supPayParty" className="text-[12.5px] font-semibold text-ink-2">
-            المورد
+            {t('المورد')}
           </label>
           <select
             id="supPayParty"
@@ -493,11 +494,11 @@ export function PurchasesSuppliersView({
             ))}
           </select>
         </div>
-        {supplier && <div className="balance-note">الرصيد الحالي للمورد<strong className="num">{formatMoney(payCurr === 'USD' ? supplier.usdPayable : supplier.iqdPayable, payCurr)}</strong></div>}
+        {supplier && <div className="balance-note">{t('الرصيد الحالي للمورد')}<strong className="num">{formatMoney(payCurr === 'USD' ? supplier.usdPayable : supplier.iqdPayable, payCurr)}</strong></div>}
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="supPayCurr" className="text-[12.5px] font-semibold text-ink-2">
-              العملة
+              {t('العملة')}
             </label>
             <select
               id="supPayCurr"
@@ -505,13 +506,13 @@ export function PurchasesSuppliersView({
               onChange={(e) => setPayCurr(e.target.value as Currency)}
               className="w-full rounded-[var(--radius-control)] border border-border-strong bg-surface px-2.5 py-2 text-[13px] text-ink"
             >
-              <option value="IQD">دينار عراقي (د.ع)</option>
-              <option value="USD">دولار أمريكي ($)</option>
+              <option value="IQD">{t('دينار عراقي (د.ع)')}</option>
+              <option value="USD">{t('دولار أمريكي ($)')}</option>
             </select>
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="supPayAmt" className="text-[12.5px] font-semibold text-ink-2">
-              المبلغ المدفوع
+              {t('المبلغ المدفوع')}
             </label>
             <Input
               id="supPayAmt"
@@ -539,13 +540,13 @@ export function PurchasesSuppliersView({
           setAddSupOpen(open);
           if (!open) setEditingSupplier(null);
         }}
-        title={editingSupplier ? `تعديل المورد — ${editingSupplier.name}` : 'إضافة مورد جديد'}
+        title={editingSupplier ? t('تعديل المورد — {0}', editingSupplier.name) : t('إضافة مورد جديد')}
         mode="modal"
         widthClassName="max-w-[420px]"
         contentId="supplierModal"
         footer={
           <>
-            <Button onClick={() => setAddSupOpen(false)}>إلغاء</Button>
+            <Button onClick={() => setAddSupOpen(false)}>{t('إلغاء')}</Button>
             <Button
               id="saveSupplierBtn"
               variant="primary"
@@ -571,14 +572,14 @@ export function PurchasesSuppliersView({
                 })
               }
             >
-              {editingSupplier ? 'حفظ التعديلات' : 'حفظ المورد'}
+              {editingSupplier ? t('حفظ التعديلات') : t('حفظ المورد')}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="nsName" className="text-[12.5px] font-semibold text-ink-2">
-            اسم المورد / الشركة
+            {t('اسم المورد / الشركة')}
           </label>
           <Input
             id="nsName"
@@ -590,7 +591,7 @@ export function PurchasesSuppliersView({
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="nsCity" className="text-[12.5px] font-semibold text-ink-2">
-            المدينة / الهاتف
+            {t('المدينة / الهاتف')}
           </label>
           <Input id="nsCity" value={newSupContact} onChange={(e) => setNewSupContact(e.target.value)} />
         </div>
@@ -606,7 +607,7 @@ export function PurchasesSuppliersView({
         onOpenChange={(open) => {
           if (!open) setConfirmAction(null);
         }}
-        title={confirmAction?.title ?? 'تأكيد الإجراء'}
+        title={confirmAction?.title ?? t('تأكيد الإجراء')}
         body={confirmAction?.body ?? ''}
         onConfirm={async () => {
           if (!confirmAction) return;
@@ -623,20 +624,20 @@ export function PurchasesSuppliersView({
         onOpenChange={(open) => {
           if (!open) setCreditNote(null);
         }}
-        title={creditNote?.title ?? 'إشعار دائن / مرتجع مشتريات'}
+        title={creditNote?.title ?? t('إشعار دائن / مرتجع مشتريات')}
         mode="modal"
         widthClassName="max-w-[520px]"
         contentId="confirmModal"
         footer={
           <>
-            <Button onClick={() => setCreditNote(null)}>تراجع</Button>
+            <Button onClick={() => setCreditNote(null)}>{t('تراجع')}</Button>
             <Button
               id="confirmOkBtn"
               variant="danger"
               disabled={returning.busy || Boolean(returnEval.error)}
               onClick={() => void submitCreditNote()}
             >
-              تأكيد وتنفيذ
+              {t('تأكيد وتنفيذ')}
             </Button>
           </>
         }
@@ -645,24 +646,24 @@ export function PurchasesSuppliersView({
           {creditNote?.body}
         </p>
         <p className="m-0 text-[12.5px] font-semibold text-ink-2">
-          أدخل الكمية التي أعيدت فعلياً إلى المورد. ما يُترك فارغاً يبقى في المخزن.
+          {t('أدخل الكمية التي أعيدت فعلياً إلى المورد. ما يُترك فارغاً يبقى في المخزن.')}
         </p>
         {returnLines.map((l) => {
-          const name = productById.get(l.productId)?.name ?? 'صنف مؤرشف';
+          const name = productById.get(l.productId)?.name ?? t('صنف مؤرشف');
           const available = availableByProduct[l.productId] ?? 0;
           return (
             <div key={l.productId} className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="truncate text-[13px] font-semibold text-ink">{name}</div>
                 <div className="text-[11.5px] text-muted">
-                  في الفاتورة <span className="num">{l.quantity}</span> · في المخزن <span className="num">{available}</span>
+                  {t('في الفاتورة')} <span className="num">{l.quantity}</span> {t('· في المخزن')} <span className="num">{available}</span>
                 </div>
               </div>
               <Input
                 dir="ltr"
                 type="text"
                 inputMode="decimal"
-                aria-label={`الكمية المرتجعة من ${name}`}
+                aria-label={t('الكمية المرتجعة من {0}', name)}
                 data-return-qty={l.productId}
                 value={returnQtys[l.productId] ?? ''}
                 disabled={available <= 0}
@@ -688,8 +689,8 @@ export function PurchasesSuppliersView({
         onOpenChange={(open) => {
           if (!open) setArchiveSupplierTarget(null);
         }}
-        title={archiveSupplierTarget ? `أرشفة المورد «${archiveSupplierTarget.name}»` : 'أرشفة مورد'}
-        body="سيتم إخفاء المورد من القائمة النشطة مع الاحتفاظ الكامل بفواتير الشراء والذمم السابقة."
+        title={archiveSupplierTarget ? t('أرشفة المورد «{0}»', archiveSupplierTarget.name) : t('أرشفة مورد')}
+        body={t('سيتم إخفاء المورد من القائمة النشطة مع الاحتفاظ الكامل بفواتير الشراء والذمم السابقة.')}
         onConfirm={async () => {
           if (archiveSupplierTarget && onArchiveSupplier) {
             await onArchiveSupplier(archiveSupplierTarget.id);

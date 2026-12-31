@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { AppDialog } from '@/components/ui/dialog';
+import { t } from '@/lib/i18n';
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -15,7 +16,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   body,
-  confirmLabel = 'تأكيد وتنفيذ',
+  confirmLabel = t('تأكيد وتنفيذ'),
   onConfirm,
 }: ConfirmDialogProps) {
   return (
@@ -28,7 +29,7 @@ export function ConfirmDialog({
       contentId="confirmModal"
       footer={
         <>
-          <Button onClick={() => onOpenChange(false)}>تراجع</Button>
+          <Button onClick={() => onOpenChange(false)}>{t('تراجع')}</Button>
           <Button
             id="confirmOkBtn"
             variant="danger"

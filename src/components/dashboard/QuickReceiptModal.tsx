@@ -6,6 +6,7 @@ import { formatMoney } from '@/lib/format';
 import { useStableIdempotencyKey } from '@/lib/idempotency';
 import { validateReceiptAmount } from '@/lib/validation';
 import type { Currency, Customer } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 export interface QuickReceiptModalProps {
   open: boolean;
@@ -83,17 +84,17 @@ export function QuickReceiptModal({
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="تسجيل سند قبض من عميل"
+      title={t('تسجيل سند قبض من عميل')}
       mode="modal"
       triggerRef={triggerRef}
       contentId="paymentModal"
       footer={
         <>
-          <span className="text-[11.5px] text-muted">حماية تلقائية من تكرار السند</span>
+          <span className="text-[11.5px] text-muted">{t('حماية تلقائية من تكرار السند')}</span>
           <div className="flex gap-2">
-            <Button onClick={() => onOpenChange(false)}>إلغاء</Button>
+            <Button onClick={() => onOpenChange(false)}>{t('إلغاء')}</Button>
             <Button variant="primary" disabled={submitting || !customer} onClick={handleSubmit}>
-              {submitting ? 'جارٍ الحفظ...' : 'حفظ السند'}
+              {submitting ? t('جارٍ الحفظ...') : t('حفظ السند')}
             </Button>
           </div>
         </>
@@ -101,7 +102,7 @@ export function QuickReceiptModal({
     >
       <div className="flex flex-col gap-1">
         <label htmlFor="payCust" className="text-[12.5px] font-semibold text-ink-2">
-          العميل
+          {t('العميل')}
         </label>
         <select
           id="payCust"
@@ -117,12 +118,12 @@ export function QuickReceiptModal({
         </select>
       </div>
 
-      {!customer && <p role="status" className="m-0 text-[12.5px] font-semibold text-muted">لا يوجد عملاء بعد. أضف عميلاً من قسم المبيعات والعملاء أولاً.</p>}
-      {customer && <div className="balance-note">الرصيد الحالي للعميل<strong className="num">{formatMoney(currency === 'USD' ? customer.usdBal : customer.iqdBal, currency)}</strong></div>}
+      {!customer && <p role="status" className="m-0 text-[12.5px] font-semibold text-muted">{t('لا يوجد عملاء بعد. أضف عميلاً من قسم المبيعات والعملاء أولاً.')}</p>}
+      {customer && <div className="balance-note">{t('الرصيد الحالي للعميل')}<strong className="num">{formatMoney(currency === 'USD' ? customer.usdBal : customer.iqdBal, currency)}</strong></div>}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label htmlFor="payCurr" className="text-[12.5px] font-semibold text-ink-2">
-            عملة السند
+            {t('عملة السند')}
           </label>
           <select
             id="payCurr"
@@ -130,13 +131,13 @@ export function QuickReceiptModal({
             onChange={(e) => setCurrency(e.target.value as Currency)}
             className="w-full rounded-[var(--radius-control)] border border-border-strong bg-surface px-2.5 py-2 text-[13px] text-ink"
           >
-            <option value="IQD">دينار عراقي (د.ع)</option>
-            <option value="USD">دولار أمريكي ($)</option>
+            <option value="IQD">{t('دينار عراقي (د.ع)')}</option>
+            <option value="USD">{t('دولار أمريكي ($)')}</option>
           </select>
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="payAmt" className="text-[12.5px] font-semibold text-ink-2">
-            المبلغ المستلم ({currency === 'USD' ? '$' : 'د.ع'})
+            {t('المبلغ المستلم (')}{currency === 'USD' ? '$' : t('د.ع')})
           </label>
           <Input
             id="payAmt"

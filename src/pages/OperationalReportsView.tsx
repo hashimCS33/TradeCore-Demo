@@ -8,6 +8,7 @@ import { formatMoney, salesFilterInputs, salesPeriodTag } from '@/lib/format';
 import type { BackendOperationalReportsDto, SalesProfitPeriod } from '@/lib/tradeApi';
 import { cn } from '@/lib/utils';
 import type { Currency } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 export interface OperationalReportsViewProps {
   reports: BackendOperationalReportsDto;
@@ -61,13 +62,13 @@ export function OperationalReportsView({
       ? ((salesSummary.estimatedGrossProfit / salesSummary.netSales) * 100).toFixed(1)
       : '0.0';
 
-  const sym = reportCurr === 'USD' ? 'USD' : 'د.ع';
+  const sym = reportCurr === 'USD' ? 'USD' : t('د.ع');
   const dateStamp = new Date().toISOString().slice(0, 10);
 
   const exportValuationCsv = () => {
     downloadCsvFile(
       `tradecore-warehouse-valuation-${dateStamp}.csv`,
-      ['المخزن', 'إجمالي الكمية', 'التقييم (IQD)', 'التقييم (USD)'],
+      [t('المخزن'), t('إجمالي الكمية'), t('التقييم (IQD)'), t('التقييم (USD)')],
       [
         ...reports.warehouseValuations.map((v) => [
           v.warehouseName,
@@ -75,16 +76,16 @@ export function OperationalReportsView({
           v.valuationIqd,
           v.valuationUsd,
         ]),
-        ['الإجمالي', '', totalIqdVal, totalUsdVal],
+        [t('الإجمالي'), '', totalIqdVal, totalUsdVal],
       ],
     );
-    onExportToast('تم تنزيل ملف CSV لتقييم المخزون (د.ع / USD منفصل).');
+    onExportToast(t('تم تنزيل ملف CSV لتقييم المخزون (د.ع / USD منفصل).'));
   };
 
   const exportAgingCsv = () => {
     downloadCsvFile(
       `tradecore-customer-aging-${reportCurr.toLowerCase()}-${dateStamp}.csv`,
-      ['العميل', 'العملة', '0-30 يوماً', '31-60 يوماً', 'أكثر من 60 يوماً', 'إجمالي الذمة'],
+      [t('العميل'), t('العملة'), t('0-30 يوماً'), t('31-60 يوماً'), t('أكثر من 60 يوماً'), t('إجمالي الذمة')],
       agingList.map((r) => [
         r.customerName,
         reportCurr,
@@ -94,26 +95,26 @@ export function OperationalReportsView({
         r.totalDebt,
       ]),
     );
-    onExportToast(`تم تنزيل تقرير أعمار الذمم (${sym}) بصيغة CSV.`);
+    onExportToast(t('تم تنزيل تقرير أعمار الذمم ({0}) بصيغة CSV.', sym));
   };
 
   const exportSupplierPayablesCsv = () => {
     downloadCsvFile(
       `tradecore-supplier-payables-${dateStamp}.csv`,
-      ['المورد', 'المستحق (IQD)', 'المستحق (USD)'],
+      [t('المورد'), t('المستحق (IQD)'), t('المستحق (USD)')],
       reports.supplierPayables.map((s) => [s.supplierName, s.payableIqd, s.payableUsd]),
     );
-    onExportToast('تم تنزيل ملف CSV لمستحقات الموردين (د.ع / USD منفصل).');
+    onExportToast(t('تم تنزيل ملف CSV لمستحقات الموردين (د.ع / USD منفصل).'));
   };
 
   const exportSalesProfitCsv = () => {
     const periodTag = salesPeriodTag(reports.salesProfitPeriod, reports.salesProfitReferenceDate);
     downloadCsvFile(
       `tradecore-sales-profit-${reportCurr.toLowerCase()}-${periodTag}-${dateStamp}.csv`,
-      ['الفترة', 'العملة', 'عدد الفواتير', 'إجمالي المبيعات', 'المرتجعات', 'صافي المبيعات', 'التكلفة التقديرية', 'الربح التقديري', 'هامش الربح %'],
+      [t('الفترة'), t('العملة'), t('عدد الفواتير'), t('إجمالي المبيعات'), t('المرتجعات'), t('صافي المبيعات'), t('التكلفة التقديرية'), t('الربح التقديري'), t('هامش الربح %')],
       [
         [
-          periodTag === 'all' ? 'كل الفترات' : periodTag,
+          periodTag === 'all' ? t('كل الفترات') : periodTag,
           reportCurr,
           salesSummary.invoiceCount,
           salesSummary.grossSales,
@@ -125,23 +126,23 @@ export function OperationalReportsView({
         ],
       ],
     );
-    onExportToast(`تم تنزيل تقرير المبيعات وصافي الربح (${sym}) بصيغة CSV.`);
+    onExportToast(t('تم تنزيل تقرير المبيعات وصافي الربح ({0}) بصيغة CSV.', sym));
   };
 
   return (
-    <section id="view-reports" aria-label="التقارير التشغيلية" className="flex flex-col gap-5">
+    <section id="view-reports" aria-label={t('التقارير التشغيلية')} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-[22px] font-extrabold tracking-[-0.015em] text-ink">
-            التقارير المالية والتشغيلية
+            {t('التقارير المالية والتشغيلية')}
           </h1>
           <p className="m-0 mt-0.5 text-[13px] text-muted">
-            اختيار العملة يخصّ أعمار الذمم والمبيعات والأرباح.
+            {t('اختيار العملة يخصّ أعمار الذمم والمبيعات والأرباح.')}
           </p>
         </div>
         <div className="print-hide inline-flex overflow-hidden rounded-[var(--radius-control)] border border-border-strong"
           role="group"
-          aria-label="تبديل عملة تقارير الأعمار والمبيعات"
+          aria-label={t('تبديل عملة تقارير الأعمار والمبيعات')}
         >
           <button
             type="button"
@@ -154,7 +155,7 @@ export function OperationalReportsView({
                 : 'bg-surface text-muted hover:text-ink',
             )}
           >
-            دينار عراقي (د.ع)
+            {t('دينار عراقي (د.ع)')}
           </button>
           <button
             type="button"
@@ -167,23 +168,23 @@ export function OperationalReportsView({
                 : 'bg-surface text-muted hover:text-ink',
             )}
           >
-            دولار أمريكي ($)
+            {t('دولار أمريكي ($)')}
           </button>
         </div>
       </div>
 
       <div className="report-summary" aria-busy={filterLoading}>
-        <div><span>الربح التقديري · {reports.salesProfitReferenceDate || 'كل الفترات'}</span><strong className="num">{formatMoney(salesSummary.estimatedGrossProfit, reportCurr)}</strong></div>
-        <div><span>هامش الربح</span><strong className="num">{marginPct}%</strong></div>
-        <div><span>صافي المبيعات</span><strong className="num">{formatMoney(salesSummary.netSales, reportCurr)}</strong></div>
-        <div><span>عدد الفواتير</span><strong className="num">{salesSummary.invoiceCount}</strong></div>
+        <div><span>{t('الربح التقديري ·')} {reports.salesProfitReferenceDate || t('كل الفترات')}</span><strong className="num">{formatMoney(salesSummary.estimatedGrossProfit, reportCurr)}</strong></div>
+        <div><span>{t('هامش الربح')}</span><strong className="num">{marginPct}%</strong></div>
+        <div><span>{t('صافي المبيعات')}</span><strong className="num">{formatMoney(salesSummary.netSales, reportCurr)}</strong></div>
+        <div><span>{t('عدد الفواتير')}</span><strong className="num">{salesSummary.invoiceCount}</strong></div>
       </div>
       <div className="report-panels">
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>تقييم المخزون حسب المخزن (متوسط التكلفة)</CardTitle>
-              <div className="mt-0.5 text-[12px] text-muted">عمودان منفصلان للدينار والدولار</div>
+              <CardTitle>{t('تقييم المخزون حسب المخزن (متوسط التكلفة)')}</CardTitle>
+              <div className="mt-0.5 text-[12px] text-muted">{t('عمودان منفصلان للدينار والدولار')}</div>
             </div>
             <Button
               size="sm"
@@ -191,21 +192,21 @@ export function OperationalReportsView({
               data-export-csv="valuation"
               onClick={exportValuationCsv}
             >
-              <Download aria-hidden="true"/>تصدير CSV
+              <Download aria-hidden="true"/>{t('تصدير CSV')}
             </Button>
           </CardHeader>
-          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label="تقييم المخزون">
+          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label={t('تقييم المخزون')}>
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                    المخزن
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                    {t('المخزن')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    التقييم (د.ع)
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('التقييم (د.ع)')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    التقييم (USD)
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('التقييم (USD)')}
                   </th>
                 </tr>
               </thead>
@@ -213,14 +214,14 @@ export function OperationalReportsView({
                 {reports.warehouseValuations.map((v) => (
                   <tr key={v.warehouseId} className="border-b border-border hover:bg-surface-sub">
                     <td className="px-3.5 py-2.5 font-semibold text-ink">{v.warehouseName}</td>
-                    <td className="num px-3.5 py-2.5 text-left">{formatMoney(v.valuationIqd, 'IQD')}</td>
-                    <td className="num px-3.5 py-2.5 text-left">{formatMoney(v.valuationUsd, 'USD')}</td>
+                    <td className="num px-3.5 py-2.5 to-end">{formatMoney(v.valuationIqd, 'IQD')}</td>
+                    <td className="num px-3.5 py-2.5 to-end">{formatMoney(v.valuationUsd, 'USD')}</td>
                   </tr>
                 ))}
                 <tr className="bg-surface-sub font-bold">
-                  <td className="px-3.5 py-2.5">الإجمالي</td>
-                  <td className="num px-3.5 py-2.5 text-left">{formatMoney(totalIqdVal, 'IQD')}</td>
-                  <td className="num px-3.5 py-2.5 text-left">{formatMoney(totalUsdVal, 'USD')}</td>
+                  <td className="px-3.5 py-2.5">{t('الإجمالي')}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{formatMoney(totalIqdVal, 'IQD')}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{formatMoney(totalUsdVal, 'USD')}</td>
                 </tr>
               </tbody>
             </table>
@@ -230,43 +231,43 @@ export function OperationalReportsView({
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>أعمار ذمم العملاء ({sym})</CardTitle>
-              <div className="mt-0.5 text-[12px] text-muted">توزيع الديون: 0–30 / 31–60 / 60+ يوماً</div>
+              <CardTitle>{t('أعمار ذمم العملاء (')}{sym})</CardTitle>
+              <div className="mt-0.5 text-[12px] text-muted">{t('توزيع الديون: 0–30 / 31–60 / 60+ يوماً')}</div>
             </div>
             <Button size="sm" className="print-hide" data-export-csv="aging" onClick={exportAgingCsv}>
-              <Download aria-hidden="true"/>تصدير CSV
+              <Download aria-hidden="true"/>{t('تصدير CSV')}
             </Button>
           </CardHeader>
-          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label="أعمار ذمم العملاء">
+          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label={t('أعمار ذمم العملاء')}>
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                    الفترة
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                    {t('الفترة')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    عدد العملاء
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('عدد العملاء')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    الإجمالي ({sym})
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('الإجمالي (')}{sym})
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="border-b border-border hover:bg-surface-sub">
-                  <td className="px-3.5 py-2.5 font-semibold">0 – 30 يوماً</td>
-                  <td className="num px-3.5 py-2.5 text-left">{count0To30}</td>
-                  <td className="num px-3.5 py-2.5 text-left">{formatMoney(sum0To30, reportCurr)}<span className="age-track" aria-hidden="true"><i style={{ width: (100 * sum0To30 / (sum0To30 + sum31To60 + sum60Plus || 1)) + '%' }}/></span></td>
+                  <td className="px-3.5 py-2.5 font-semibold">{t('0 – 30 يوماً')}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{count0To30}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{formatMoney(sum0To30, reportCurr)}<span className="age-track" aria-hidden="true"><i style={{ width: (100 * sum0To30 / (sum0To30 + sum31To60 + sum60Plus || 1)) + '%' }}/></span></td>
                 </tr>
                 <tr className="border-b border-border hover:bg-surface-sub">
-                  <td className="px-3.5 py-2.5 font-semibold">31 – 60 يوماً</td>
-                  <td className="num px-3.5 py-2.5 text-left">{count31To60}</td>
-                  <td className="num px-3.5 py-2.5 text-left">{formatMoney(sum31To60, reportCurr)}<span className="age-track" aria-hidden="true"><i style={{ width: (100 * sum31To60 / (sum0To30 + sum31To60 + sum60Plus || 1)) + '%' }}/></span></td>
+                  <td className="px-3.5 py-2.5 font-semibold">{t('31 – 60 يوماً')}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{count31To60}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{formatMoney(sum31To60, reportCurr)}<span className="age-track" aria-hidden="true"><i style={{ width: (100 * sum31To60 / (sum0To30 + sum31To60 + sum60Plus || 1)) + '%' }}/></span></td>
                 </tr>
                 <tr className="hover:bg-surface-sub">
-                  <td className="px-3.5 py-2.5 font-semibold">أكثر من 60 يوماً</td>
-                  <td className="num px-3.5 py-2.5 text-left">{count60Plus}</td>
-                  <td className="num px-3.5 py-2.5 text-left">{formatMoney(sum60Plus, reportCurr)}<span className="age-track" aria-hidden="true"><i style={{ width: (100 * sum60Plus / (sum0To30 + sum31To60 + sum60Plus || 1)) + '%' }}/></span></td>
+                  <td className="px-3.5 py-2.5 font-semibold">{t('أكثر من 60 يوماً')}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{count60Plus}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{formatMoney(sum60Plus, reportCurr)}<span className="age-track" aria-hidden="true"><i style={{ width: (100 * sum60Plus / (sum0To30 + sum31To60 + sum60Plus || 1)) + '%' }}/></span></td>
                 </tr>
               </tbody>
             </table>
@@ -276,25 +277,25 @@ export function OperationalReportsView({
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>ملخص مستحقات الموردين</CardTitle>
-              <div className="mt-0.5 text-[12px] text-muted">رصيد دائن لكل مورد حسب العملة</div>
+              <CardTitle>{t('ملخص مستحقات الموردين')}</CardTitle>
+              <div className="mt-0.5 text-[12px] text-muted">{t('رصيد دائن لكل مورد حسب العملة')}</div>
             </div>
             <Button size="sm" className="print-hide" data-export-csv="payables" onClick={exportSupplierPayablesCsv}>
-              <Download aria-hidden="true"/>تصدير CSV
+              <Download aria-hidden="true"/>{t('تصدير CSV')}
             </Button>
           </CardHeader>
-          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label="مستحقات الموردين">
+          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label={t('مستحقات الموردين')}>
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                    المورد
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                    {t('المورد')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    المستحق (د.ع)
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('المستحق (د.ع)')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    المستحق (USD)
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('المستحق (USD)')}
                   </th>
                 </tr>
               </thead>
@@ -303,8 +304,8 @@ export function OperationalReportsView({
                 {reports.supplierPayables.map((s) => (
                   <tr key={s.supplierId} className="border-b border-border last:border-b-0 hover:bg-surface-sub">
                     <td className="px-3.5 py-2.5 font-semibold text-ink">{s.supplierName}</td>
-                    <td className="num px-3.5 py-2.5 text-left">{formatMoney(s.payableIqd, 'IQD')}</td>
-                    <td className="num px-3.5 py-2.5 text-left">{formatMoney(s.payableUsd, 'USD')}</td>
+                    <td className="num px-3.5 py-2.5 to-end">{formatMoney(s.payableIqd, 'IQD')}</td>
+                    <td className="num px-3.5 py-2.5 to-end">{formatMoney(s.payableUsd, 'USD')}</td>
                   </tr>
                 ))}
               </tbody>
@@ -315,24 +316,24 @@ export function OperationalReportsView({
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>المبيعات وصافي الربح التقديري ({sym})</CardTitle>
+              <CardTitle>{t('المبيعات وصافي الربح التقديري (')}{sym})</CardTitle>
               <div className="mt-0.5 text-[12px] text-muted">
-                محتسب بناءً على متوسط التكلفة المرجّح
-                {reports.salesProfitPeriod === 'daily' && ` · يومي (${reports.salesProfitReferenceDate ?? dayValue})`}
-                {reports.salesProfitPeriod === 'monthly' && ` · شهري (${reports.salesProfitReferenceDate ?? monthValue})`}
+                {t('محتسب بناءً على متوسط التكلفة المرجّح')}
+                {reports.salesProfitPeriod === 'daily' && t(' · يومي ({0})', reports.salesProfitReferenceDate ?? dayValue)}
+                {reports.salesProfitPeriod === 'monthly' && t(' · شهري ({0})', reports.salesProfitReferenceDate ?? monthValue)}
               </div>
             </div>
             <div className="print-hide flex flex-wrap items-center gap-1.5">
               <div
                 className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-border-strong"
                 role="group"
-                aria-label="تصفية فترة المبيعات والأرباح"
+                aria-label={t('تصفية فترة المبيعات والأرباح')}
               >
                 {(
                   [
-                    { id: 'all', label: 'الكل' },
-                    { id: 'daily', label: 'يومي' },
-                    { id: 'monthly', label: 'شهري' },
+                    { id: 'all', label: t('الكل') },
+                    { id: 'daily', label: t('يومي') },
+                    { id: 'monthly', label: t('شهري') },
                   ] as const
                 ).map((p) => (
                   <button
@@ -361,7 +362,7 @@ export function OperationalReportsView({
               {salesPeriod === 'daily' && (
                 <input
                   type="date"
-                  aria-label="تاريخ التقرير اليومي"
+                  aria-label={t('تاريخ التقرير اليومي')}
                   value={dayValue}
                   disabled={filterLoading}
                   onChange={(e) => {
@@ -375,7 +376,7 @@ export function OperationalReportsView({
               {salesPeriod === 'monthly' && (
                 <input
                   type="month"
-                  aria-label="شهر التقرير الشهري"
+                  aria-label={t('شهر التقرير الشهري')}
                   value={monthValue}
                   disabled={filterLoading}
                   onChange={(e) => {
@@ -387,37 +388,37 @@ export function OperationalReportsView({
                 />
               )}
               <Button size="sm" data-export-csv="sales-profit" onClick={exportSalesProfitCsv}>
-                <Download aria-hidden="true"/>تصدير CSV
+                <Download aria-hidden="true"/>{t('تصدير CSV')}
               </Button>
               <Button size="sm" onClick={() => window.print()}>
-                طباعة A4
+                {t('طباعة A4')}
               </Button>
             </div>
           </CardHeader>
-          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label="المبيعات والربح التقديري">
+          <div className="w-full overflow-x-auto" tabIndex={0} role="region" aria-label={t('المبيعات والربح التقديري')}>
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                    الفواتير
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                    {t('الفواتير')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    صافي المبيعات
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('صافي المبيعات')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    التكلفة التقديرية
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('التكلفة التقديرية')}
                   </th>
-                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                    الربح التقديري
+                  <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                    {t('الربح التقديري')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="hover:bg-surface-sub">
                   <td className="num px-3.5 py-2.5 font-semibold">{salesSummary.invoiceCount}</td>
-                  <td className="num px-3.5 py-2.5 text-left">{formatMoney(salesSummary.netSales, reportCurr)}</td>
-                  <td className="num px-3.5 py-2.5 text-left">{formatMoney(salesSummary.estimatedCogs, reportCurr)}</td>
-                  <td className="num px-3.5 py-2.5 text-left font-bold text-ok">
+                  <td className="num px-3.5 py-2.5 to-end">{formatMoney(salesSummary.netSales, reportCurr)}</td>
+                  <td className="num px-3.5 py-2.5 to-end">{formatMoney(salesSummary.estimatedCogs, reportCurr)}</td>
+                  <td className="num px-3.5 py-2.5 to-end font-bold text-ok">
                     {formatMoney(salesSummary.estimatedGrossProfit, reportCurr)} ({marginPct}%)
                   </td>
                 </tr>

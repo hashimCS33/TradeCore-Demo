@@ -28,7 +28,7 @@ input[inputmode=numeric], input[inputmode=decimal] { font-family: var(--font-num
 .brand-lockup strong { font-weight: inherit; color: var(--brand-accent, var(--color-primary)); }
 .workspace { --rail-width: 238px; min-height: 100dvh; }
 #appSidebar, #mobileMenuPanel { --brand-accent: #54dec5; background: var(--color-rail); color: var(--color-rail-ink); }
-#appSidebar { position: fixed; inset: 0 0 0 auto; z-index: 32; width: var(--rail-width); display: flex; flex-direction: column; padding: 0 14px 14px; overflow-y: auto; }
+#appSidebar { position: fixed; inset-block: 0; inset-inline: 0 auto; z-index: 32; width: var(--rail-width); display: flex; flex-direction: column; padding: 0 14px 14px; overflow-y: auto; }
 #appSidebar .brand-lockup { margin: 24px auto 12px; }
 .rail-nav h2 { margin: 26px 13px 10px; color: var(--color-rail-muted); font-size: 12px; font-weight: 600; }
 .rail-nav button, .rail-bottom button {
@@ -54,6 +54,7 @@ kbd { font: 600 11px/1.6 var(--font-num); border: 1px solid var(--color-border);
 .crumbs { color: var(--color-muted); font-weight: 600; font-size: 13px; }
 .crumbs bdi { max-width: 13em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .crumbs strong { color: var(--color-ink); }
+.crumbs strong, #openSalesBtn { white-space: nowrap; }
 .jump { color: var(--color-muted); width: clamp(190px,17vw,300px); min-height: 40px; font-size: 13px; background: var(--color-surface-sub); border: 1px solid var(--color-border); border-radius: 9px; padding: 7px 11px; }
 .jump kbd { margin-inline-start: auto; background: var(--color-surface); }
 .tool { justify-content: center; width: 40px; height: 40px; color: var(--color-ink-2); border-radius: 9px; }
@@ -82,9 +83,9 @@ kbd { font: 600 11px/1.6 var(--font-num); border: 1px solid var(--color-border);
 .app-dialog > div:nth-child(3) { padding: 14px 20px; }
 .app-dialog label { font-size: 13px; }
 .app-dialog label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 9px; }
-#toastNotice { max-width: min(390px, 92vw); top: auto; bottom: 24px; left: 4vw; z-index: 65; padding: 13px 20px; border: 1px solid #ffffff26; border-inline-start: 4px solid #4fdec0; }
-#mobileMenuPanel { inset: 0 0 0 auto; width: min(94vw,365px); }
-#mobileMenuPanel > div:first-child { position: absolute; top: 14px; left: 14px; border: none; padding: 0; }
+#toastNotice { max-width: min(390px, 92vw); top: auto; bottom: 24px; inset-inline-end: 4vw; z-index: 65; padding: 13px 20px; border: 1px solid #ffffff26; border-inline-start: 4px solid #4fdec0; }
+#mobileMenuPanel { inset-block: 0; inset-inline: 0 auto; width: min(94vw,365px); }
+#mobileMenuPanel > div:first-child { position: absolute; top: 14px; inset-inline-end: 14px; border: none; padding: 0; }
 #mobileMenuPanel > div:first-child > div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(100%); }
 .mobile-brand, .account-info, #preferences h3, .rights li, .command { display: flex; align-items: center; gap: 10px; }
 .mobile-brand { justify-content: space-between; }

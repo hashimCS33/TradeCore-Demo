@@ -14,8 +14,9 @@
 }
 #demoBar strong { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; }
 .demo-bar-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#langToggle { margin-inline-start: auto; }
 #demoBar > button {
-  margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; height: 100%; padding-inline: 12px;
+  display: inline-flex; align-items: center; gap: 6px; height: 100%; padding-inline: 12px;
   font-weight: 700; white-space: nowrap;
 }
 #demoBar > button:hover { background: #3d270318; }

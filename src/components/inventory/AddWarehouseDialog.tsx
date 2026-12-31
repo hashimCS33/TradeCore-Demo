@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { AppDialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useSingleFlight } from '@/lib/singleFlight';
+import { t } from '@/lib/i18n';
 
 export interface AddWarehouseDialogProps {
   open: boolean;
@@ -34,21 +35,21 @@ export function AddWarehouseDialog({ open, onOpenChange, onAddWarehouse }: AddWa
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="إضافة مخزن جديد"
+      title={t('إضافة مخزن جديد')}
       widthClassName="max-w-[420px]"
       contentId="warehouseModal"
       footer={
         <>
-          <Button onClick={() => onOpenChange(false)}>إلغاء</Button>
+          <Button onClick={() => onOpenChange(false)}>{t('إلغاء')}</Button>
           <Button id="saveWarehouseBtn" variant="primary" disabled={saving.busy} onClick={() => void save()}>
-            حفظ المخزن
+            {t('حفظ المخزن')}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-1">
         <label htmlFor="nwName" className="text-[12.5px] font-semibold text-ink-2">
-          اسم المخزن
+          {t('اسم المخزن')}
         </label>
         <Input
           id="nwName"
@@ -60,13 +61,13 @@ export function AddWarehouseDialog({ open, onOpenChange, onAddWarehouse }: AddWa
         />
         {showErr && (
           <span id="nwErr" role="alert" className="text-[12px] font-semibold text-danger">
-            يرجى إدخال اسم المخزن.
+            {t('يرجى إدخال اسم المخزن.')}
           </span>
         )}
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor="nwLocation" className="text-[12.5px] font-semibold text-ink-2">
-          الموقع (اختياري)
+          {t('الموقع (اختياري)')}
         </label>
         <Input id="nwLocation" value={location} maxLength={200} onChange={(e) => setLocation(e.target.value)} />
       </div>

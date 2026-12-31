@@ -4,8 +4,9 @@ import { ArrowRight, Boxes, Receipt, ShieldCheck } from 'lucide-react';
 import { Brand } from '@/components/layout/Brand';
 import Showcase from '@/components/landing/SignInShowcase';
 import { Button } from '@/components/ui/button';
-import { getArabicRoleLabel } from '@/lib/rbac';
+import { getRoleLabel } from '@/lib/rbac';
 import { DEMO_USERS } from './users';
+import { t } from '@/lib/i18n';
 
 export interface SignInViewProps {
   onSignIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
@@ -29,18 +30,18 @@ export function SignInView({ onSignIn, onBackToLanding }: SignInViewProps) {
     setSubmitting(true);
     try {
       const result = await onSignIn(email, '');
-      if (!result.ok) setError(result.error ?? 'تعذر الدخول إلى النسخة التجريبية.');
+      if (!result.ok) setError(result.error ?? t('تعذر الدخول إلى النسخة التجريبية.'));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <section id="view-auth" aria-label="الدخول إلى النسخة التجريبية">
+    <section id="view-auth" aria-label={t('الدخول إلى النسخة التجريبية')}>
       <div className="auth-card">
         <Brand />
-        <h1>جرّب تريدكور</h1>
-        <p>ادخل بضغطة واحدة، بلا حساب ولا كلمة مرور. اختر الدور الذي تريد تجربته.</p>
+        <h1>{t('جرّب تريدكور')}</h1>
+        <p>{t('ادخل بضغطة واحدة، بلا حساب ولا كلمة مرور. اختر الدور الذي تريد تجربته.')}</p>
         <div className="demo-roles">
           {DEMO_USERS.map((user) => {
             const { icon: Icon, note } = OPTIONS[user.role];
@@ -53,14 +54,14 @@ export function SignInView({ onSignIn, onBackToLanding }: SignInViewProps) {
                 onClick={() => void enter(user.email)}
               >
                 <Icon size={20} aria-hidden="true" />
-                <span>الدخول بصفة {getArabicRoleLabel(user.role)}<small>{note}</small></span>
+                <span>{t('الدخول بصفة')} {getRoleLabel(user.role)}<small>{note && t(note)}</small></span>
               </Button>
             );
           })}
           {error && <span role="alert" className="text-[12px] font-semibold text-danger">{error}</span>}
           {onBackToLanding && (
             <button type="button" className="demo-back" onClick={onBackToLanding}>
-              <ArrowRight size={16} aria-hidden="true" />العودة إلى الصفحة التعريفية
+              <ArrowRight size={16} aria-hidden="true" />{t('العودة إلى الصفحة التعريفية')}
             </button>
           )}
         </div>

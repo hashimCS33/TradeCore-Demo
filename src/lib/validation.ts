@@ -20,6 +20,7 @@ import type {
   Supplier,
   WarehouseId,
 } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 function getProductStock(product: Product, warehouseId: string): number {
   return product.stockByWarehouse[warehouseId] ?? 0;
@@ -62,11 +63,11 @@ export function evaluateSalesInvoice(params: {
   const allowedWarehouses = resolveValidWarehouseIds(validWarehouseIds, catalog);
   const validWarehouse = allowedWarehouses.has(warehouseId);
   if (!validWarehouse) {
-    linesError = `المخزن المحدد غير صالح (${warehouseId || 'فارغ'}).`;
+    linesError = t('المخزن المحدد غير صالح ({0}).', warehouseId || t('فارغ'));
   }
 
   if (lines.length === 0 && !linesError) {
-    linesError = 'يجب إضافة صنف واحد على الأقل للفاتورة.';
+    linesError = t('يجب إضافة صنف واحد على الأقل للفاتورة.');
   }
 
   lines.forEach((line, index) => {
@@ -74,7 +75,7 @@ export function evaluateSalesInvoice(params: {
     if (!product) {
       lineSubtotals.push(0);
       if (!linesError) {
-        linesError = `الصنف في السطر رقم ${index + 1} غير موجود في دليل الأصناف (${line.productId || 'فارغ'}).`;
+        linesError = t('الصنف في السطر رقم {0} غير موجود في دليل الأصناف ({1}).', index + 1, line.productId || t('فارغ'));
       }
       return;
     }
@@ -88,7 +89,7 @@ export function evaluateSalesInvoice(params: {
 
     if (!validQty) {
       if (!linesError) {
-        linesError = `كمية الصنف رقم ${index + 1} يجب أن تكون عدداً صحيحاً أكبر من صفر.`;
+        linesError = t('كمية الصنف رقم {0} يجب أن تكون عدداً صحيحاً أكبر من صفر.', index + 1);
       }
       return;
     }
@@ -101,11 +102,11 @@ export function evaluateSalesInvoice(params: {
 
     if (qty > whStock) {
       if (!linesError) {
-        linesError = `كمية «${product.name}» تتجاوز الرصيد المتوفر في المخزن المحدد (${whStock}).`;
+        linesError = t('كمية «{0}» تتجاوز الرصيد المتوفر في المخزن المحدد ({1}).', product.name, whStock);
       }
     } else if (accumulated > whStock) {
       if (!linesError) {
-        linesError = `إجمالي كمية «${product.name}» في السطور (${accumulated}) يتجاوز الرصيد المتوفر في المخزن المحدد (${whStock}).`;
+        linesError = t('إجمالي كمية «{0}» في السطور ({1}) يتجاوز الرصيد المتوفر في المخزن المحدد ({2}).', product.name, accumulated, whStock);
       }
     } else {
       totalMinor += lineSubMinor;
@@ -120,18 +121,18 @@ export function evaluateSalesInvoice(params: {
   const paidVal = paidNorm === '' ? NaN : Number(paidNorm);
   let paidError = '';
   if (paidNorm === '' || !Number.isFinite(paidVal)) {
-    paidError = 'يرجى إدخال المبلغ المدفوع (صفر أو أكثر).';
+    paidError = t('يرجى إدخال المبلغ المدفوع (صفر أو أكثر).');
   } else if (paidVal < 0) {
-    paidError = 'المبلغ المدفوع لا يمكن أن يكون سالباً.';
+    paidError = t('المبلغ المدفوع لا يمكن أن يكون سالباً.');
   } else if (hasExcessPrecision(paidNorm, currency)) {
     paidError =
       currency === 'IQD'
-        ? 'الدينار العراقي يقبل أعداداً صحيحة فقط (بدون كسور).'
-        : 'الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.';
+        ? t('الدينار العراقي يقبل أعداداً صحيحة فقط (بدون كسور).')
+        : t('الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.');
   } else {
     const paidMinor = toMinorUnits(paidVal, currency);
     if (paidMinor > totalMinor) {
-      paidError = `المبلغ المدفوع لا يمكن أن يتجاوز إجمالي الفاتورة (${formatMoney(total, currency)}).`;
+      paidError = t('المبلغ المدفوع لا يمكن أن يتجاوز إجمالي الفاتورة ({0}).', formatMoney(total, currency));
     }
   }
 
@@ -142,7 +143,7 @@ export function evaluateSalesInvoice(params: {
     totalMinor > 0 ? (((totalMinor - totalCostMinor) / totalMinor) * 100).toFixed(1) : '0.0';
 
   if (!customer && !linesError) {
-    linesError = 'العميل المحدد غير موجود في دليل العملاء.';
+    linesError = t('العميل المحدد غير موجود في دليل العملاء.');
   }
 
   const currentBalMinor = customer
@@ -158,7 +159,7 @@ export function evaluateSalesInvoice(params: {
 
   const creditError =
     overLimit && !overrideApproved
-      ? 'لا يمكن ترحيل الفاتورة الآجلة مع تجاوز سقف الائتمان بدون تفعيل اعتماد المالك.'
+      ? t('لا يمكن ترحيل الفاتورة الآجلة مع تجاوز سقف الائتمان بدون تفعيل اعتماد المالك.')
       : '';
 
   return {
@@ -194,11 +195,11 @@ export function evaluatePurchaseInvoice(params: {
 
   const allowedWarehouses = resolveValidWarehouseIds(validWarehouseIds, catalog);
   if (!supplier) {
-    error = 'المورد المحدد غير موجود في دليل الموردين.';
+    error = t('المورد المحدد غير موجود في دليل الموردين.');
   } else if (!allowedWarehouses.has(warehouseId)) {
-    error = 'المخزن المستلم غير صالح.';
+    error = t('المخزن المستلم غير صالح.');
   } else if (lines.length === 0) {
-    error = 'يجب إضافة صنف واحد على الأقل لفاتورة الشراء.';
+    error = t('يجب إضافة صنف واحد على الأقل لفاتورة الشراء.');
   }
 
   lines.forEach((line, idx) => {
@@ -218,15 +219,15 @@ export function evaluatePurchaseInvoice(params: {
 
     if (!product) {
       lineSubtotals.push(0);
-      if (!error) error = `الصنف في السطر رقم ${idx + 1} غير موجود في دليل الأصناف.`;
+      if (!error) error = t('الصنف في السطر رقم {0} غير موجود في دليل الأصناف.', idx + 1);
       return;
     }
 
     const subMinor = !badQty && !badCost ? multiplyLineMinor(qty, cost, currency) : 0;
     lineSubtotals.push(fromMinorUnits(subMinor, currency));
-    if (badQty && !error) error = `كمية الصنف رقم ${idx + 1} يجب أن تكون عدداً صحيحاً أكبر من صفر.`;
+    if (badQty && !error) error = t('كمية الصنف رقم {0} يجب أن تكون عدداً صحيحاً أكبر من صفر.', idx + 1);
     else if (badCost && !error)
-      error = `تكلفة الوحدة للصنف رقم ${idx + 1} غير صالحة أو تتجاوز الدقة المسموحة.`;
+      error = t('تكلفة الوحدة للصنف رقم {0} غير صالحة أو تتجاوز الدقة المسموحة.', idx + 1);
     totalMinor += subMinor;
   });
 
@@ -235,20 +236,20 @@ export function evaluatePurchaseInvoice(params: {
   let paidInvalid = false;
   if (paidNorm === '' || !Number.isFinite(paidVal) || paidVal < 0) {
     paidInvalid = true;
-    if (!error) error = 'المبلغ المدفوع للمورد لا يمكن أن يكون سالباً.';
+    if (!error) error = t('المبلغ المدفوع للمورد لا يمكن أن يكون سالباً.');
   } else if (hasExcessPrecision(paidNorm, currency)) {
     paidInvalid = true;
     if (!error) {
       error =
         currency === 'IQD'
-          ? 'الدينار العراقي يقبل أعداداً صحيحة فقط.'
-          : 'الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.';
+          ? t('الدينار العراقي يقبل أعداداً صحيحة فقط.')
+          : t('الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.');
     }
   } else {
     const paidMinor = toMinorUnits(paidVal, currency);
     if (!error && paidMinor > totalMinor) {
       paidInvalid = true;
-      error = 'المبلغ المدفوع لا يمكن أن يتجاوز إجمالي فاتورة الشراء.';
+      error = t('المبلغ المدفوع لا يمكن أن يتجاوز إجمالي فاتورة الشراء.');
     }
   }
 
@@ -271,12 +272,12 @@ export function validateReceiptAmount(raw: string, currency: Currency = 'IQD'): 
   const norm = normalizeNumericInput(raw);
   const value = norm === '' ? NaN : Number(norm);
   if (norm === '' || !Number.isFinite(value) || value <= 0) {
-    return 'المبلغ المستلم يجب أن يكون أكبر من صفر (لا يقبل القيم السالبة).';
+    return t('المبلغ المستلم يجب أن يكون أكبر من صفر (لا يقبل القيم السالبة).');
   }
   if (hasExcessPrecision(norm, currency)) {
     return currency === 'IQD'
-      ? 'الدينار العراقي يقبل أعداداً صحيحة فقط (بدون كسور).'
-      : 'الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.';
+      ? t('الدينار العراقي يقبل أعداداً صحيحة فقط (بدون كسور).')
+      : t('الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.');
   }
   return '';
 }
@@ -285,12 +286,12 @@ export function validateSupplierPayment(raw: string, currency: Currency = 'IQD')
   const norm = normalizeNumericInput(raw);
   const value = norm === '' ? NaN : Number(norm);
   if (norm === '' || !Number.isFinite(value) || value <= 0) {
-    return 'المبلغ المدفوع للمورد يجب أن يكون أكبر من صفر.';
+    return t('المبلغ المدفوع للمورد يجب أن يكون أكبر من صفر.');
   }
   if (hasExcessPrecision(norm, currency)) {
     return currency === 'IQD'
-      ? 'الدينار العراقي يقبل أعداداً صحيحة فقط (بدون كسور).'
-      : 'الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.';
+      ? t('الدينار العراقي يقبل أعداداً صحيحة فقط (بدون كسور).')
+      : t('الدولار الأمريكي يقبل منزلتين عشريتين كحد أقصى.');
   }
   return '';
 }
@@ -307,20 +308,20 @@ export function validateTransfer(params: {
   const sameWarehouse = fromWh === toWh;
   const allowedWarehouses = resolveValidWarehouseIds(validWarehouseIds, catalog);
   if (!allowedWarehouses.has(fromWh) || !allowedWarehouses.has(toWh)) {
-    return { sameWarehouse, qtyError: 'المخزن المصدر أو الوجهة غير صالح.', valid: false };
+    return { sameWarehouse, qtyError: t('المخزن المصدر أو الوجهة غير صالح.'), valid: false };
   }
   const product = catalog.find((p) => p.id === productId);
   if (!product) {
-    return { sameWarehouse, qtyError: 'الصنف المحدد غير موجود في دليل الأصناف.', valid: false };
+    return { sameWarehouse, qtyError: t('الصنف المحدد غير موجود في دليل الأصناف.'), valid: false };
   }
   const maxStock = getProductStock(product, fromWh as WarehouseId);
   const qtyNorm = normalizeNumericInput(qtyRaw);
   const qty = qtyNorm === '' ? NaN : Number(qtyNorm);
   let qtyError = '';
   if (qtyNorm === '' || !Number.isFinite(qty) || qty <= 0 || !Number.isInteger(qty)) {
-    qtyError = 'كمية النقل يجب أن تكون عدداً صحيحاً أكبر من صفر (لا تقبل القيم السالبة أو الصفر).';
+    qtyError = t('كمية النقل يجب أن تكون عدداً صحيحاً أكبر من صفر (لا تقبل القيم السالبة أو الصفر).');
   } else if (qty > maxStock) {
-    qtyError = `كمية النقل تتجاوز الرصيد المتوفر في المخزن المصدر (${maxStock}).`;
+    qtyError = t('كمية النقل تتجاوز الرصيد المتوفر في المخزن المصدر ({0}).', maxStock);
   }
   return { sameWarehouse, qtyError, valid: !sameWarehouse && !qtyError };
 }
@@ -349,7 +350,7 @@ export function validateStocktakeCounts(params: {
     if (norm === '' || !Number.isFinite(val) || val < 0 || !Number.isInteger(val)) {
       return {
         valid: false,
-        error: 'العدّ الفعلي يجب أن يكون عدداً صحيحاً (صفر أو أكثر، لا يقبل القيم السالبة).',
+        error: t('العدّ الفعلي يجب أن يكون عدداً صحيحاً (صفر أو أكثر، لا يقبل القيم السالبة).'),
         variances: {},
         hasVariances: false,
         parsedCounts: {},
@@ -370,13 +371,13 @@ export function validateExchangeRate(raw: string, requiredCrossCurrency: boolean
   const trimmed = normalizeNumericInput(raw);
   const value = trimmed === '' ? NaN : Number(trimmed);
   if (trimmed === '' || !Number.isFinite(value) || value <= 0) {
-    return 'سعر الصرف (د.ع مقابل 1 دولار) مطلوب ويجب أن يكون أكبر من صفر.';
+    return t('سعر الصرف (د.ع مقابل 1 دولار) مطلوب ويجب أن يكون أكبر من صفر.');
   }
   if (value === 1) {
-    return 'يرجى إدخال سعر صرف فعلي مختلف عن 1 عند اختلاف عملة الفاتورة عن عملة تكلفة الصنف.';
+    return t('يرجى إدخال سعر صرف فعلي مختلف عن 1 عند اختلاف عملة الفاتورة عن عملة تكلفة الصنف.');
   }
   if (hasExcessRatePrecision(trimmed)) {
-    return 'سعر الصرف يقبل 4 منازل عشرية كحد أقصى.';
+    return t('سعر الصرف يقبل 4 منازل عشرية كحد أقصى.');
   }
   return '';
 }
@@ -396,13 +397,13 @@ export function validateNewProduct(params: {
   const priceNorm = normalizeNumericInput(params.priceRaw);
   const price = priceNorm === '' ? NaN : Number(priceNorm);
 
-  if (!name) return { field: 'name', error: 'يرجى إدخال اسم الصنف.' };
-  if (!sku) return { field: 'sku', error: 'يرجى إدخال رمز الصنف (SKU).' };
+  if (!name) return { field: 'name', error: t('يرجى إدخال اسم الصنف.') };
+  if (!sku) return { field: 'sku', error: t('يرجى إدخال رمز الصنف (SKU).') };
   if (
     barcode &&
     params.catalog.some((p) => p.barcode === barcode && p.id !== params.excludeProductId)
   ) {
-    return { field: 'barcode', error: `الباركود (${barcode}) مستخدم مسبقاً لصنف آخر في الشركة.` };
+    return { field: 'barcode', error: t('الباركود ({0}) مستخدم مسبقاً لصنف آخر في الشركة.', barcode) };
   }
   if (
     priceNorm === '' ||
@@ -410,7 +411,7 @@ export function validateNewProduct(params: {
     price <= 0 ||
     hasExcessPrecision(priceNorm, 'IQD')
   ) {
-    return { field: 'price', error: 'سعر البيع يجب أن يكون عدداً صحيحاً أكبر من صفر.' };
+    return { field: 'price', error: t('سعر البيع يجب أن يكون عدداً صحيحاً أكبر من صفر.') };
   }
   if (params.usdPriceRaw !== undefined) {
     const usdTrim = normalizeNumericInput(params.usdPriceRaw);
@@ -418,7 +419,7 @@ export function validateNewProduct(params: {
     if (usdTrim === '' || !Number.isFinite(usd) || usd < 0 || hasExcessPrecision(usdTrim, 'USD')) {
       return {
         field: 'usdPrice',
-        error: 'سعر البيع ($) يجب أن يكون صفراً أو أكثر وبحد أقصى منزلتين عشريتين.',
+        error: t('سعر البيع ($) يجب أن يكون صفراً أو أكثر وبحد أقصى منزلتين عشريتين.'),
       };
     }
   }
@@ -430,7 +431,7 @@ export function validateNewCustomer(params: {
   iqdLimitRaw: string;
   usdLimitRaw: string;
 }): { field: 'name' | 'iqdLimit' | 'usdLimit' | null; error: string } {
-  if (!params.name.trim()) return { field: 'name', error: 'يرجى إدخال اسم العميل أو المحل.' };
+  if (!params.name.trim()) return { field: 'name', error: t('يرجى إدخال اسم العميل أو المحل.') };
   const iqdNorm = normalizeNumericInput(params.iqdLimitRaw);
   const usdNorm = normalizeNumericInput(params.usdLimitRaw);
   const iqd = iqdNorm === '' ? NaN : Number(iqdNorm);
@@ -441,7 +442,7 @@ export function validateNewCustomer(params: {
     iqd < 0 ||
     hasExcessPrecision(iqdNorm, 'IQD')
   ) {
-    return { field: 'iqdLimit', error: 'سقف الائتمان (د.ع) يجب أن يكون صفراً أو أكثر بدون كسور.' };
+    return { field: 'iqdLimit', error: t('سقف الائتمان (د.ع) يجب أن يكون صفراً أو أكثر بدون كسور.') };
   }
   if (
     usdNorm === '' ||
@@ -449,13 +450,13 @@ export function validateNewCustomer(params: {
     usd < 0 ||
     hasExcessPrecision(usdNorm, 'USD')
   ) {
-    return { field: 'usdLimit', error: 'سقف الائتمان ($) لا يمكن أن يكون سالباً.' };
+    return { field: 'usdLimit', error: t('سقف الائتمان ($) لا يمكن أن يكون سالباً.') };
   }
   return { field: null, error: '' };
 }
 
 export function validateNewSupplier(name: string): string {
-  return name.trim() ? '' : 'يرجى إدخال اسم المورد أو الشركة.';
+  return name.trim() ? '' : t('يرجى إدخال اسم المورد أو الشركة.');
 }
 
 export function filterLedgerEntries(
@@ -492,11 +493,11 @@ export function evaluateReturnedLines(params: {
     const qty = Number(raw);
     let error = '';
     if (!Number.isFinite(qty) || qty < 0 || !/^\d*(\.\d{0,3})?$/.test(raw)) {
-      error = 'كمية المرتجع يجب أن تكون صفراً أو أكثر وبحد أقصى 3 منازل عشرية.';
+      error = t('كمية المرتجع يجب أن تكون صفراً أو أكثر وبحد أقصى 3 منازل عشرية.');
     } else if (qty > line.quantity) {
-      error = `كمية المرتجع تتجاوز الكمية المشتراة في الفاتورة (${line.quantity}).`;
+      error = t('كمية المرتجع تتجاوز الكمية المشتراة في الفاتورة ({0}).', line.quantity);
     } else if (qty > (params.available[line.productId] ?? 0)) {
-      error = `كمية المرتجع تتجاوز الرصيد المتوفر في مخزن الفاتورة (${params.available[line.productId] ?? 0}).`;
+      error = t('كمية المرتجع تتجاوز الرصيد المتوفر في مخزن الفاتورة ({0}).', params.available[line.productId] ?? 0);
     }
     if (error) return { returnedLines: [], error };
     if (qty > 0) returnedLines.push({ productId: line.productId, returnedQuantity: qty });

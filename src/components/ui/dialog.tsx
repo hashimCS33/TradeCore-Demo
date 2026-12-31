@@ -3,6 +3,7 @@ import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
 
 export interface AppDialogProps {
   open: boolean;
@@ -56,7 +57,7 @@ export function AppDialog({
             'app-dialog fixed z-50 flex flex-col overflow-hidden border border-border bg-surface text-ink shadow-[var(--shadow-elevated)] outline-none',
             printable && 'print-document-dialog',
             mode === 'sheet'
-              ? 'inset-y-0 left-0 h-full w-full max-w-[500px] rounded-none border-y-0 border-l-0'
+              ? 'inset-y-0 end-0 h-full w-full max-w-[500px] rounded-none border-y-0 border-e-0'
               : 'top-1/2 left-1/2 max-h-[90vh] w-[calc(100%-24px)] max-w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-panel)]',
             widthClassName,
           )}
@@ -75,7 +76,7 @@ export function AppDialog({
               )}
             </div>
             <RadixDialog.Close asChild>
-              <Button id={contentId === 'mobileMenuPanel' ? 'closeSidebarBtn' : undefined} size="sm" className="print-hide" aria-label={`إغلاق ${title}`}>
+              <Button id={contentId === 'mobileMenuPanel' ? 'closeSidebarBtn' : undefined} size="sm" className="print-hide" aria-label={t('إغلاق {0}', title)}>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             </RadixDialog.Close>

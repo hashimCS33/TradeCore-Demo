@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DawnScene } from '@/components/story/DawnScene';
 import { StockScene } from '@/components/story/StockScene';
 import '@/components/story/story.css';
+import { t, useLang } from '@/lib/i18n';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -14,6 +15,7 @@ const WIDE = '(min-width: 900px)';
 
 /** Prototype of the cinematic landing page at /story (scenes 0-1). The page at / is unchanged. */
 export default function StoryPage() {
+  const lang = useLang();
   const root = React.useRef<HTMLDivElement>(null);
   const [playVideo] = React.useState(() => window.matchMedia(MOTION).matches && window.matchMedia(WIDE).matches);
 
@@ -70,16 +72,17 @@ export default function StoryPage() {
   );
 
   React.useEffect(() => {
-    document.title = 'تريدكور — يوم تاجر';
-  }, []);
+    document.title = t('تريدكور — يوم تاجر');
+    ScrollTrigger.refresh();
+  }, [lang]);
 
   return (
     <div ref={root} className="story">
       <header className="story-header">
         <Brand/>
-        <nav aria-label="روابط الموقع">
-          <a href="/">الصفحة الرئيسية</a>
-          <a href="/login">تسجيل الدخول</a>
+        <nav aria-label={t('روابط الموقع')}>
+          <a href="/">{t('الصفحة الرئيسية')}</a>
+          <a href="/login">{t('تسجيل الدخول')}</a>
         </nav>
       </header>
       <div className="story-streams" aria-hidden="true">
@@ -90,9 +93,9 @@ export default function StoryPage() {
         <DawnScene playVideo={playVideo} />
         <StockScene />
         <section className="story-next" aria-labelledby="nextTitle">
-          <h2 id="nextTitle">الظهر: تخرج الكرتونة بفاتورة</h2>
-          <p>هذه نسخة أولى من القصة. مشهدا الفاتورة والتحصيل قيد الإعداد.</p>
-          <a className="story-button story-button-primary" href="/">اطلب عرضاً تجريبياً</a>
+          <h2 id="nextTitle">{t('الظهر: تخرج الكرتونة بفاتورة')}</h2>
+          <p>{t('هذه نسخة أولى من القصة. مشهدا الفاتورة والتحصيل قيد الإعداد.')}</p>
+          <a className="story-button story-button-primary" href="/">{t('اطلب عرضاً تجريبياً')}</a>
         </section>
       </main>
     </div>

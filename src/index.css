@@ -120,7 +120,7 @@
 .skip-link {
   position: absolute;
   top: -48px;
-  right: 16px;
+  inset-inline-start: 16px;
   z-index: 100;
   background: var(--color-primary-fill);
   color: var(--color-primary-ink);
@@ -236,3 +236,6 @@
     page-break-inside: avoid !important;
   }
 }
+
+/* Arrows are drawn for right-to-left reading. */
+html[dir=ltr] :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-arrow-up-left, .lucide-chevron-left) { transform: scaleX(-1); }

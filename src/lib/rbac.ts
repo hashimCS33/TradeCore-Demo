@@ -1,17 +1,18 @@
 import type { AuthUserDto } from '@/lib/apiClient';
+import { t } from '@/lib/i18n';
 
 export type TradeRole = AuthUserDto['role'];
 
-export function getArabicRoleLabel(role?: string | null): string {
+export function getRoleLabel(role?: string | null): string {
   switch (role) {
     case 'Owner':
-      return 'المالك';
+      return t('المالك');
     case 'WarehouseManager':
-      return 'مدير المخزن';
+      return t('مدير المخزن');
     case 'SalesClerk':
-      return 'موظف المبيعات';
+      return t('موظف المبيعات');
     case 'PlatformAdmin':
-      return 'مدير المنصة';
+      return t('مدير المنصة');
     default:
       return role ?? '';
   }

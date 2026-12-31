@@ -8,12 +8,13 @@ import {
   Search,
   ShoppingBag,
 } from 'lucide-react';
+import { t, type MessageKey } from '@/lib/i18n';
 
 /** Illustrative figures only. Every value on this screen is sample data and is labelled as such. */
 const RAIL = [LayoutDashboard, FileText, ShoppingBag, Package, ChartColumn];
-const TABS = ['الرئيسية', 'المبيعات والعملاء', 'المشتريات والموردون', 'المخازن والأصناف', 'التقارير'];
+const TABS = ['الرئيسية', 'المبيعات والعملاء', 'المشتريات والموردون', 'المخازن والأصناف', 'التقارير'] as const;
 
-type Row = { name: string; status: string; tone: 'due' | 'part'; amount: number; paid: number };
+type Row = { name: MessageKey; status: MessageKey; tone: 'due' | 'part'; amount: number; paid: number };
 
 const LEDGERS = [
   {
@@ -42,19 +43,19 @@ const LEDGERS = [
       { name: 'مكتب الرافدين', status: 'مسدد جزئياً', tone: 'part', amount: 450000, paid: 0.7 },
     ] satisfies Row[],
   },
-];
+] as const;
 
-const MONTHS = ['حزيران', 'تموز', 'آب', 'أيلول', 'تشرين1', 'تشرين2', 'كانون1'];
+const MONTHS = ['حزيران', 'تموز', 'آب', 'أيلول', 'تشرين1', 'تشرين2', 'كانون1'] as const;
 const SERIES = [
   { name: 'المخزن الرئيسي', tone: 'blue', values: [140, 340, 270, 640, 520, 420, 820, 960] },
   { name: 'مخزن الكرادة', tone: 'cyan', values: [90, 220, 130, 430, 370, 380, 730, 670] },
-];
+] as const;
 
-const chartPoints = (values: number[]) => values.map((v, i) => `${36 + i * 46},${112 - v / 10}`).join(' ');
+const chartPoints = (values: readonly number[]) => values.map((v, i) => `${36 + i * 46},${112 - v / 10}`).join(' ');
 
 export function formatAmount(value: number, currency: 'IQD' | 'USD'): string {
   return currency === 'IQD'
-    ? `${Math.round(value).toLocaleString('en-US')} د.ع`
+    ? t('{0} د.ع', Math.round(value).toLocaleString('en-US'))
     : `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
@@ -81,23 +82,23 @@ export function HeroDashboard() {
 
       <div className="dash-body">
         <div className="dash-top">
-          <strong>تريدكور</strong>
+          <strong>{t('تريدكور')}</strong>
           <span className="dash-search">
             <Search aria-hidden="true" />
-            ابحث عن صنف أو عميل
+            {t('ابحث عن صنف أو عميل')}
           </span>
           <span className="dash-select">
-            المخزن الرئيسي <ChevronDown aria-hidden="true" />
+            {t('المخزن الرئيسي')} <ChevronDown aria-hidden="true" />
           </span>
         </div>
         <div className="dash-tabs">
           {TABS.map((tab, i) => (
             <span key={tab} className={i === 0 ? 'dash-tab is-active' : 'dash-tab'}>
-              {tab}
+              {t(tab)}
             </span>
           ))}
           <span className="dash-action">
-            <Plus aria-hidden="true" /> فاتورة بيع
+            <Plus aria-hidden="true" /> {t('فاتورة بيع')}
           </span>
         </div>
 
@@ -105,8 +106,8 @@ export function HeroDashboard() {
           {LEDGERS.map((ledger) => (
             <section key={ledger.id} className={`dash-panel tone-${ledger.tone}`}>
               <header>
-                <span>{ledger.title}</span>
-                <span className="dash-chip">{ledger.badge}</span>
+                <span>{t(ledger.title)}</span>
+                <span className="dash-chip">{ledger.badge === '$' ? '$' : t(ledger.badge)}</span>
               </header>
               <p className="dash-total">
                 <Amount id={ledger.id} value={ledger.total} currency={ledger.currency} />
@@ -118,8 +119,8 @@ export function HeroDashboard() {
               <ul>
                 {ledger.rows.map((row) => (
                   <li key={row.name}>
-                    <span className="dash-name">{row.name}</span>
-                    <span className={`dash-status is-${row.tone}`}>{row.status}</span>
+                    <span className="dash-name">{t(row.name)}</span>
+                    <span className={`dash-status is-${row.tone}`}>{t(row.status)}</span>
                     <span className="dash-track">
                       <i className={`chart-bar is-${row.tone}`} style={{ width: `${row.paid * 100}%` }} />
                     </span>
@@ -132,12 +133,12 @@ export function HeroDashboard() {
 
           <section className="dash-panel">
             <header>
-              <span>حركة المخزون: رز 25 كغم</span>
+              <span>{t('حركة المخزون: رز 25 كغم')}</span>
             </header>
             <div className="dash-legend">
               {SERIES.map((s) => (
                 <span key={s.name} className={`tone-${s.tone}`}>
-                  {s.name}
+                  {t(s.name)}
                 </span>
               ))}
             </div>
@@ -152,7 +153,7 @@ export function HeroDashboard() {
               ))}
               {MONTHS.map((month, i) => (
                 <text key={month} x={59 + i * 46} y="128" textAnchor="middle">
-                  {month}
+                  {t(month)}
                 </text>
               ))}
               {SERIES.map((s) => (
@@ -166,14 +167,14 @@ export function HeroDashboard() {
 
           <section className="dash-panel">
             <header>
-              <span>أعمار الذمم والتحصيل</span>
+              <span>{t('أعمار الذمم والتحصيل')}</span>
             </header>
             <div className="dash-split">
               <svg viewBox="0 0 170 112" direction="ltr" aria-hidden="true">
                 {[
-                  ['blue', 'M44 22 C86 22 86 90 128 90 L160 90', '0–30 يوم'],
-                  ['mid', 'M44 56 C86 56 96 56 128 56 L160 56', '31–60 يوم'],
-                  ['cyan', 'M44 90 C86 90 86 22 128 22 L160 22', '+60 يوم'],
+                  ['blue', 'M44 22 C86 22 86 90 128 90 L160 90', t('0–30 يوم')],
+                  ['mid', 'M44 56 C86 56 96 56 128 56 L160 56', t('31–60 يوم')],
+                  ['cyan', 'M44 90 C86 90 86 22 128 22 L160 22', t('+60 يوم')],
                 ].map(([tone, d, label], i) => (
                   <g key={label} className={`tone-${tone}`}>
                     <path className="chart-line" d={d} pathLength={1} />
@@ -198,12 +199,12 @@ export function HeroDashboard() {
                 <strong>
                   <Amount value={3200} currency="USD" />
                 </strong>
-                <span>المحصّل هذا الشهر</span>
+                <span>{t('المحصّل هذا الشهر')}</span>
               </div>
             </div>
           </section>
         </div>
-        <p className="dash-sample">بيانات تجريبية</p>
+        <p className="dash-sample">{t('بيانات تجريبية')}</p>
       </div>
     </div>
   );

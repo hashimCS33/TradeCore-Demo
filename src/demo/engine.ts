@@ -1,14 +1,15 @@
 /**
  * Browser-side stand-in for the TradeCore API.
  *
- * It speaks the same contract as the real API (paths, DTO shapes, status codes, Arabic
- * messages) and follows the same rules: moving weighted average cost, separate IQD/USD ledgers,
+ * It speaks the same contract as the real API (paths, DTO shapes, status codes, messages
+ * in the visitor's language) and follows the same rules: moving weighted average cost, separate IQD/USD ledgers,
  * credit limits, role checks, idempotency keys and row versions. It is pure: `dispatch` mutates the
  * database object it is given and throws `Problem` on failure; the caller discards the object then,
  * which is what makes each request atomic.
  */
 import type { AuthUserDto } from '@/lib/apiClient';
 import type { Currency } from '@/types/trade';
+import { getLang, sampleText, t } from '@/lib/i18n';
 
 export const DB_VERSION = 1;
 const DAY = 86_400_000;
@@ -105,10 +106,10 @@ export class Problem extends Error {
   }
 }
 const invalid = (detail: string, errors: Record<string, string[]> = {}) =>
-  new Problem(400, 'خطأ في التحقق من البيانات', detail, errors);
-const forbidden = (detail: string) => new Problem(403, 'غير مصرح بالوصول', detail);
-const notFound = (detail: string) => new Problem(404, 'غير موجود', detail);
-const conflict = (detail: string) => new Problem(409, 'تعارض في البيانات', detail);
+  new Problem(400, t('خطأ في التحقق من البيانات'), detail, errors);
+const forbidden = (detail: string) => new Problem(403, t('غير مصرح بالوصول'), detail);
+const notFound = (detail: string) => new Problem(404, t('غير موجود'), detail);
+const conflict = (detail: string) => new Problem(409, t('تعارض في البيانات'), detail);
 
 // ---- numbers (MoneyMath) ------------------------------------------------------------------
 
@@ -163,7 +164,8 @@ const iso = (ctx: DemoContext) => new Date(ctx.now).toISOString();
 const shortId = (id: string) => id.replaceAll('-', '').slice(0, 6).toUpperCase();
 const stamp = (ctx: DemoContext) => iso(ctx).slice(0, 10).replaceAll('-', '');
 const versionToken = (version: number) => btoa(String(version).padStart(8, '0'));
-const byName = <T extends { name: string }>(rows: T[]) => [...rows].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+const byName = <T extends { name: string }>(rows: T[]) =>
+  [...rows].sort((a, b) => sampleText(a.name).localeCompare(sampleText(b.name), getLang()));
 const newestFirst = <T extends { createdAtUtc: string }>(rows: T[]) =>
   [...rows].reverse().sort((a, b) => (a.createdAtUtc < b.createdAtUtc ? 1 : a.createdAtUtc > b.createdAtUtc ? -1 : 0));
 const localDay = (utcMs: number) => Math.floor((utcMs + IRAQ_OFFSET) / DAY);
@@ -172,7 +174,7 @@ export const baghdadDate = (utcMs: number) => dayText(localDay(utcMs));
 
 function requireKey(req: DemoRequest) {
   if (!req.idempotencyKey?.trim() || req.idempotencyKey.length > 128)
-    throw invalid('معرف منع التكرار (Idempotency-Key) مطلوب.', { idempotencyKey: ['معرف منع التكرار (Idempotency-Key) مطلوب.'] });
+    throw invalid(t('معرف منع التكرار (Idempotency-Key) مطلوب.'), { idempotencyKey: [t('معرف منع التكرار (Idempotency-Key) مطلوب.')] });
 }
 
 /** Same key and payload replays the first answer; same key with another payload is a conflict. */
@@ -182,7 +184,7 @@ function once(ctx: DemoContext, req: DemoRequest, op: string, run: () => DemoRes
   const hash = JSON.stringify([req.path, req.body ?? null]);
   const previous = ctx.db.idempotency.find((r) => r.op === op && r.key === key);
   if (previous) {
-    if (previous.hash !== hash) throw conflict('تم استخدام نفس مفتاح العملية مع بيانات مختلفة.');
+    if (previous.hash !== hash) throw conflict(t('تم استخدام نفس مفتاح العملية مع بيانات مختلفة.'));
     return { status: previous.status, body: previous.body };
   }
   const result = run();
@@ -219,10 +221,10 @@ function convertCost(value: number, from: Currency, to: Currency, rate: number):
 
 function activeProduct(ctx: DemoContext, id: unknown): DbProduct {
   const product = ctx.db.products.find((p) => p.id === id && !p.isArchived);
-  if (!product) throw notFound('الصنف غير موجود أو مؤرشف.');
+  if (!product) throw notFound(t('الصنف غير موجود أو مؤرشف.'));
   return product;
 }
-function activeWarehouse(ctx: DemoContext, id: unknown, message = 'المخزن غير موجود أو مؤرشف.'): DbWarehouse {
+function activeWarehouse(ctx: DemoContext, id: unknown, message = t('المخزن غير موجود أو مؤرشف.')): DbWarehouse {
   const warehouse = ctx.db.warehouses.find((w) => w.id === id && w.isActive);
   if (!warehouse) throw notFound(message);
   return warehouse;
@@ -290,10 +292,10 @@ function paged<T extends { createdAtUtc: string }>(rows: T[], query: URLSearchPa
 function warehouseFields(ctx: DemoContext, body: any, selfId?: string) {
   const name = text(body?.name);
   const location = text(body?.location);
-  if (!name) throw invalid('بيانات المخزن غير صالحة.', { name: ['اسم المخزن مطلوب.'] });
-  if (name.length > 150) throw invalid('بيانات المخزن غير صالحة.', { name: ['اسم المخزن يجب ألا يتجاوز 150 حرفاً.'] });
-  if (location.length > 200) throw invalid('بيانات المخزن غير صالحة.', { location: ['موقع المخزن يجب ألا يتجاوز 200 حرف.'] });
-  if (ctx.db.warehouses.some((w) => w.name === name && w.id !== selfId)) throw conflict(`يوجد مخزن بنفس الاسم (${name}) مسبقاً.`);
+  if (!name) throw invalid(t('بيانات المخزن غير صالحة.'), { name: [t('اسم المخزن مطلوب.')] });
+  if (name.length > 150) throw invalid(t('بيانات المخزن غير صالحة.'), { name: [t('اسم المخزن يجب ألا يتجاوز 150 حرفاً.')] });
+  if (location.length > 200) throw invalid(t('بيانات المخزن غير صالحة.'), { location: [t('موقع المخزن يجب ألا يتجاوز 200 حرف.')] });
+  if (ctx.db.warehouses.some((w) => w.name === name && w.id !== selfId)) throw conflict(t('يوجد مخزن بنفس الاسم ({0}) مسبقاً.', sampleText(name)));
   return { name, location };
 }
 
@@ -303,24 +305,24 @@ function productFields(ctx: DemoContext, body: any, selfId?: string) {
   const sku = text(body?.sku);
   const barcode = text(body?.barcode) || null;
   const reorderLevel = body?.reorderLevel ?? 10;
-  if (!name) errors.name = ['يرجى إدخال اسم الصنف.'];
-  if (!sku) errors.sku = ['يرجى إدخال رمز الصنف (SKU).'];
-  if (!isMoney(body?.iqdPrice, 'IQD') || body.iqdPrice <= 0) errors.iqdPrice = ['سعر البيع (د.ع) يجب أن يكون عدداً صحيحاً أكبر من صفر.'];
-  if (!isMoney(body?.usdPrice, 'USD')) errors.usdPrice = ['سعر البيع ($) غير صالح.'];
+  if (!name) errors.name = [t('يرجى إدخال اسم الصنف.')];
+  if (!sku) errors.sku = [t('يرجى إدخال رمز الصنف (SKU).')];
+  if (!isMoney(body?.iqdPrice, 'IQD') || body.iqdPrice <= 0) errors.iqdPrice = [t('سعر البيع (د.ع) يجب أن يكون عدداً صحيحاً أكبر من صفر.')];
+  if (!isMoney(body?.usdPrice, 'USD')) errors.usdPrice = [t('سعر البيع ($) غير صالح.')];
   if (!isNumber(reorderLevel) || reorderLevel < 0 || !fits(reorderLevel, 3))
-    errors.reorderLevel = ['حد إعادة الطلب يجب أن يكون صفراً أو أكثر وبحد أقصى 3 منازل عشرية.'];
-  if (Object.keys(errors).length) throw invalid('بيانات الصنف غير صالحة.', errors);
+    errors.reorderLevel = [t('حد إعادة الطلب يجب أن يكون صفراً أو أكثر وبحد أقصى 3 منازل عشرية.')];
+  if (Object.keys(errors).length) throw invalid(t('بيانات الصنف غير صالحة.'), errors);
 
   const others = ctx.db.products.filter((p) => p.id !== selfId);
-  if (others.some((p) => p.sku.toLowerCase() === sku.toLowerCase())) throw conflict(`رمز الصنف (${sku}) مستخدم مسبقاً لصنف آخر.`);
-  if (barcode && others.some((p) => p.barcode === barcode)) throw conflict(`الباركود (${barcode}) مستخدم مسبقاً لصنف آخر.`);
+  if (others.some((p) => p.sku.toLowerCase() === sku.toLowerCase())) throw conflict(t('رمز الصنف ({0}) مستخدم مسبقاً لصنف آخر.', sku));
+  if (barcode && others.some((p) => p.barcode === barcode)) throw conflict(t('الباركود ({0}) مستخدم مسبقاً لصنف آخر.', barcode));
   return { name, sku, barcode, reorderLevel: reorderLevel as number, iqdPrice: body.iqdPrice as number, usdPrice: body.usdPrice as number };
 }
 
 function createProduct(ctx: DemoContext, req: DemoRequest): DemoResult {
   const initial = req.body?.initialUnitCost ?? 0;
   if (!isNumber(initial) || initial < 0 || !fits(initial, 4))
-    throw invalid('بيانات الصنف غير صالحة.', { initialUnitCost: ['تكلفة الوحدة يجب أن تكون صفراً أو أكثر وبحد أقصى 4 منازل عشرية.'] });
+    throw invalid(t('بيانات الصنف غير صالحة.'), { initialUnitCost: [t('تكلفة الوحدة يجب أن تكون صفراً أو أكثر وبحد أقصى 4 منازل عشرية.')] });
   const product: DbProduct = {
     id: ctx.newId(), ...productFields(ctx, req.body), uom: text(req.body.uom) || 'كرتون', isArchived: false,
     rowVersion: ++ctx.db.seq, costCurrency: req.body.costCurrencyCode === 'USD' ? 'USD' : 'IQD',
@@ -332,12 +334,12 @@ function createProduct(ctx: DemoContext, req: DemoRequest): DemoResult {
 
 function updateProduct(ctx: DemoContext, req: DemoRequest, id: string): DemoResult {
   if (!text(req.body?.rowVersion))
-    throw invalid('بيانات تعديل الصنف غير صالحة.', { rowVersion: ['رمز التزامن (RowVersion) مطلوب لحماية التعديل المتزامن.'] });
+    throw invalid(t('بيانات تعديل الصنف غير صالحة.'), { rowVersion: [t('رمز التزامن (RowVersion) مطلوب لحماية التعديل المتزامن.')] });
   const product = ctx.db.products.find((p) => p.id === id);
-  if (!product) throw notFound('الصنف المحدد غير موجود.');
-  if (product.isArchived) throw conflict('لا يمكن تعديل صنف مؤرشف.');
+  if (!product) throw notFound(t('الصنف المحدد غير موجود.'));
+  if (product.isArchived) throw conflict(t('لا يمكن تعديل صنف مؤرشف.'));
   if (req.body.rowVersion !== versionToken(product.rowVersion))
-    throw conflict('تم تعديل الصنف من مستخدم آخر (تعارض RowVersion). حدّث البيانات وأعد المحاولة.');
+    throw conflict(t('تم تعديل الصنف من مستخدم آخر (تعارض RowVersion). حدّث البيانات وأعد المحاولة.'));
   Object.assign(product, productFields(ctx, req.body, id), {
     uom: text(req.body.uom) || product.uom, rowVersion: ++ctx.db.seq,
   });
@@ -349,16 +351,16 @@ function adjustStock(ctx: DemoContext, req: DemoRequest): DemoResult {
   const reason = text(req.body?.reasonCode).toUpperCase();
   const errors: Record<string, string[]> = {};
   if (adjustmentType !== 'AdjustmentIn' && adjustmentType !== 'AdjustmentOut')
-    errors.adjustmentType = ['نوع التسوية يجب أن يكون AdjustmentIn أو AdjustmentOut فقط.'];
-  if (!isQuantity(qty)) errors.quantity = ['كمية التسوية يجب أن تكون أكبر من صفر وبحد أقصى 3 منازل عشرية.'];
-  if (!reason || reason.length > 40) errors.reasonCode = ['رمز سبب التسوية مطلوب (1-40 حرفاً).'];
-  if (!text(req.body?.notes) || text(req.body.notes).length > 250) errors.notes = ['ملاحظات سبب التسوية مطلوبة (1-250 حرفاً).'];
-  if (Object.keys(errors).length) throw invalid('بيانات التسوية المخزنية غير صالحة.', errors);
+    errors.adjustmentType = [t('نوع التسوية يجب أن يكون AdjustmentIn أو AdjustmentOut فقط.')];
+  if (!isQuantity(qty)) errors.quantity = [t('كمية التسوية يجب أن تكون أكبر من صفر وبحد أقصى 3 منازل عشرية.')];
+  if (!reason || reason.length > 40) errors.reasonCode = [t('رمز سبب التسوية مطلوب (1-40 حرفاً).')];
+  if (!text(req.body?.notes) || text(req.body.notes).length > 250) errors.notes = [t('ملاحظات سبب التسوية مطلوبة (1-250 حرفاً).')];
+  if (Object.keys(errors).length) throw invalid(t('بيانات التسوية المخزنية غير صالحة.'), errors);
   const product = activeProduct(ctx, productId);
   activeWarehouse(ctx, warehouseId);
   const available = stockIn(product, warehouseId);
   const delta = adjustmentType === 'AdjustmentIn' ? qty : -qty;
-  if (available + delta < 0) throw conflict(`لا يمكن تنفيذ تسوية صرف تتجاوز الرصيد المتوفر (${available}).`);
+  if (available + delta < 0) throw conflict(t('لا يمكن تنفيذ تسوية صرف تتجاوز الرصيد المتوفر ({0}).', available));
   const movementId = ctx.newId();
   const referenceNumber = `ADJ-${reason}-${shortId(movementId)}`;
   moveStock(ctx, product, warehouseId, delta, adjustmentType, referenceNumber);
@@ -371,14 +373,14 @@ function adjustStock(ctx: DemoContext, req: DemoRequest): DemoResult {
 function transferStock(ctx: DemoContext, req: DemoRequest): DemoResult {
   const { productId, fromWarehouseId, toWarehouseId, quantity: qty } = req.body ?? {};
   if (fromWarehouseId === toWarehouseId)
-    throw invalid('بيانات التحويل المخزني غير صالحة.', { destinationWarehouseId: ['لا يمكن اختيار نفس المخزن كمصدر ووجهة للتحويل.'] });
+    throw invalid(t('بيانات التحويل المخزني غير صالحة.'), { destinationWarehouseId: [t('لا يمكن اختيار نفس المخزن كمصدر ووجهة للتحويل.')] });
   if (!isQuantity(qty))
-    throw invalid('بيانات التحويل المخزني غير صالحة.', { quantity: ['كمية النقل يجب أن تكون أكبر من صفر وبحد أقصى ٣ منازل عشرية.'] });
+    throw invalid(t('بيانات التحويل المخزني غير صالحة.'), { quantity: [t('كمية النقل يجب أن تكون أكبر من صفر وبحد أقصى ٣ منازل عشرية.')] });
   const product = activeProduct(ctx, productId);
-  activeWarehouse(ctx, fromWarehouseId, 'المخزن المصدر غير موجود أو مؤرشف.');
-  activeWarehouse(ctx, toWarehouseId, 'المخزن الوجهة غير موجود أو مؤرشف.');
+  activeWarehouse(ctx, fromWarehouseId, t('المخزن المصدر غير موجود أو مؤرشف.'));
+  activeWarehouse(ctx, toWarehouseId, t('المخزن الوجهة غير موجود أو مؤرشف.'));
   const available = stockIn(product, fromWarehouseId);
-  if (qty > available) throw conflict(`كمية النقل (${qty}) تتجاوز الرصيد المتوفر في المخزن المصدر (${available}).`);
+  if (qty > available) throw conflict(t('كمية النقل ({0}) تتجاوز الرصيد المتوفر في المخزن المصدر ({1}).', qty, available));
   const transferId = ctx.newId();
   const referenceNumber = `TRF-${stamp(ctx)}-${shortId(transferId)}`;
   moveStock(ctx, product, fromWarehouseId, -qty, 'TransferOut', referenceNumber);
@@ -397,19 +399,19 @@ const bookToken = (version: number) => (version === 0 ? '' : versionToken(versio
 function submitStocktake(ctx: DemoContext, req: DemoRequest): DemoResult {
   const { warehouseId, items } = req.body ?? {};
   if (!Array.isArray(items) || items.length === 0)
-    throw invalid('بيانات ورقة الجرد غير صالحة.', { items: ['يجب إدخال صنف واحد على الأقل للجرد.'] });
+    throw invalid(t('بيانات ورقة الجرد غير صالحة.'), { items: [t('يجب إدخال صنف واحد على الأقل للجرد.')] });
   if (new Set(items.map((i) => i.productId)).size !== items.length)
-    throw invalid('بيانات ورقة الجرد غير صالحة.', { items: ['لا يمكن تكرار الصنف في ورقة الجرد.'] });
+    throw invalid(t('بيانات ورقة الجرد غير صالحة.'), { items: [t('لا يمكن تكرار الصنف في ورقة الجرد.')] });
   activeWarehouse(ctx, warehouseId);
   const session: DbStocktake = {
     id: ctx.newId(), warehouseId, status: 'PendingReview', createdAtUtc: iso(ctx), approvedAtUtc: null,
     lines: items.map((item) => {
       const counted = item.countedQuantity;
       if (!isNumber(counted) || counted < 0 || !fits(counted, 3))
-        throw invalid('بيانات ورقة الجرد غير صالحة.', { items: ['العدّ الفعلي يجب أن يكون غير سالب وبحد أقصى ٣ منازل عشرية.'] });
+        throw invalid(t('بيانات ورقة الجرد غير صالحة.'), { items: [t('العدّ الفعلي يجب أن يكون غير سالب وبحد أقصى ٣ منازل عشرية.')] });
       const product = activeProduct(ctx, item.productId);
       const version = bookVersion(product, warehouseId);
-      if (typeof item.bookRowVersion === 'string' && item.bookRowVersion !== bookToken(version)) throw conflict(STALE_COUNT);
+      if (typeof item.bookRowVersion === 'string' && item.bookRowVersion !== bookToken(version)) throw conflict(t(STALE_COUNT));
       const bookQuantity = stockIn(product, warehouseId);
       return {
         productId: product.id, bookQuantity, bookVersion: version, countedQuantity: counted,
@@ -423,12 +425,12 @@ function submitStocktake(ctx: DemoContext, req: DemoRequest): DemoResult {
 
 function approveStocktake(ctx: DemoContext, _req: DemoRequest, id: string): DemoResult {
   const session = ctx.db.stocktakes.find((s) => s.id === id);
-  if (!session) throw notFound('ورقة الجرد غير موجودة.');
-  if (session.status === 'Approved') throw conflict('تم اعتماد ورقة الجرد وترحيل تسوياتها مسبقاً.');
+  if (!session) throw notFound(t('ورقة الجرد غير موجودة.'));
+  if (session.status === 'Approved') throw conflict(t('تم اعتماد ورقة الجرد وترحيل تسوياتها مسبقاً.'));
   for (const line of session.lines) {
     const product = ctx.db.products.find((p) => p.id === line.productId && !p.isArchived);
-    if (!product) throw conflict('لا يمكن ترحيل الحركة على سجل مؤرشف.');
-    if (bookVersion(product, session.warehouseId) !== line.bookVersion) throw conflict(STALE_COUNT);
+    if (!product) throw conflict(t('لا يمكن ترحيل الحركة على سجل مؤرشف.'));
+    if (bookVersion(product, session.warehouseId) !== line.bookVersion) throw conflict(t(STALE_COUNT));
     if (line.varianceQuantity !== 0)
       moveStock(ctx, product, session.warehouseId, line.varianceQuantity,
         line.varianceQuantity > 0 ? 'AdjustmentIn' : 'AdjustmentOut', `STK-${shortId(session.id)}`);
@@ -442,17 +444,17 @@ function approveStocktake(ctx: DemoContext, _req: DemoRequest, id: string): Demo
 
 function customerFields(body: any) {
   const errors: Record<string, string[]> = {};
-  if (!text(body?.name)) errors.name = ['اسم العميل مطلوب.'];
-  if (!isMoney(body?.iqdCreditLimit, 'IQD')) errors.iqdCreditLimit = ['سقف الائتمان (د.ع) يجب أن يكون صفراً أو أكثر بدون كسور.'];
-  if (!isMoney(body?.usdCreditLimit, 'USD')) errors.usdCreditLimit = ['سقف الائتمان ($) يجب أن يكون صفراً أو أكثر وبحد أقصى منزلتين عشريتين.'];
-  if (Object.keys(errors).length) throw invalid('بيانات العميل غير صالحة.', errors);
+  if (!text(body?.name)) errors.name = [t('اسم العميل مطلوب.')];
+  if (!isMoney(body?.iqdCreditLimit, 'IQD')) errors.iqdCreditLimit = [t('سقف الائتمان (د.ع) يجب أن يكون صفراً أو أكثر بدون كسور.')];
+  if (!isMoney(body?.usdCreditLimit, 'USD')) errors.usdCreditLimit = [t('سقف الائتمان ($) يجب أن يكون صفراً أو أكثر وبحد أقصى منزلتين عشريتين.')];
+  if (Object.keys(errors).length) throw invalid(t('بيانات العميل غير صالحة.'), errors);
   return {
     name: text(body.name), city: text(body.city),
     iqdCreditLimit: body.iqdCreditLimit as number, usdCreditLimit: body.usdCreditLimit as number,
   };
 }
 function supplierFields(body: any) {
-  if (!text(body?.name)) throw invalid('بيانات المورد غير صالحة.', { name: ['اسم المورد مطلوب.'] });
+  if (!text(body?.name)) throw invalid(t('بيانات المورد غير صالحة.'), { name: [t('اسم المورد مطلوب.')] });
   return { name: text(body.name), contact: text(body.contact) };
 }
 function editable<T extends { id: string; isActive: boolean }>(rows: T[], id: string, missing: string, archived: string): T {
@@ -464,27 +466,27 @@ function editable<T extends { id: string; isActive: boolean }>(rows: T[], id: st
 function archiveParty(rows: Array<DbCustomer | DbSupplier>, id: string, missing: string): DemoResult {
   const row = rows.find((r) => r.id === id);
   if (!row) throw notFound(missing);
-  if (row.isActive && (row.balance.IQD !== 0 || row.balance.USD !== 0)) throw conflict('لا يمكن الأرشفة مع وجود رصيد غير مسوّى.');
+  if (row.isActive && (row.balance.IQD !== 0 || row.balance.USD !== 0)) throw conflict(t('لا يمكن الأرشفة مع وجود رصيد غير مسوّى.'));
   row.isActive = false;
   return noContent;
 }
 function parseCurrency(value: unknown): Currency {
   if (value !== 'IQD' && value !== 'USD')
-    throw invalid('العملة المحددة غير صالحة.', { currencyCode: ['العملة يجب أن تكون دينار عراقي أو دولار أمريكي.'] });
+    throw invalid(t('العملة المحددة غير صالحة.'), { currencyCode: [t('العملة يجب أن تكون دينار عراقي أو دولار أمريكي.')] });
   return value;
 }
 function voucherAmount(body: any, currency: Currency, label: string): number {
   if (!isMoney(body?.amount, currency) || body.amount <= 0)
-    throw invalid(`بيانات ${label} غير صالحة.`, { amount: [`مبلغ ${label} يجب أن يكون أكبر من صفر ومطابقاً لدقة العملة.`] });
+    throw invalid(t('بيانات {0} غير صالحة.', label), { amount: [t('مبلغ {0} يجب أن يكون أكبر من صفر ومطابقاً لدقة العملة.', label)] });
   return body.amount;
 }
 const voucherNumber = (ctx: DemoContext, prefix: string) => `${prefix}-${iso(ctx).replace(/\D/g, '').slice(0, 14)}`;
 
 function recordReceipt(ctx: DemoContext, req: DemoRequest, id: string): DemoResult {
   const currency = parseCurrency(req.body?.currencyCode);
-  const amount = voucherAmount(req.body, currency, 'سند القبض');
+  const amount = voucherAmount(req.body, currency, t('سند القبض'));
   const customer = ctx.db.customers.find((c) => c.id === id && c.isActive);
-  if (!customer) throw notFound('العميل المحدد غير موجود أو مؤرشف.');
+  if (!customer) throw notFound(t('العميل المحدد غير موجود أو مؤرشف.'));
   const entry = addLedger(ctx, 'customerLedger', customer, currency, -amount, {
     referenceNumber: text(req.body.referenceNumber) || voucherNumber(ctx, 'RCP'),
     description: text(req.body.description) || 'سند قبض من عميل', debit: 0, credit: amount,
@@ -497,9 +499,9 @@ function recordReceipt(ctx: DemoContext, req: DemoRequest, id: string): DemoResu
 
 function recordPayment(ctx: DemoContext, req: DemoRequest, id: string): DemoResult {
   const currency = parseCurrency(req.body?.currencyCode);
-  const amount = voucherAmount(req.body, currency, 'سند الصرف');
+  const amount = voucherAmount(req.body, currency, t('سند الصرف'));
   const supplier = ctx.db.suppliers.find((s) => s.id === id && s.isActive);
-  if (!supplier) throw notFound('المورد المحدد غير موجود أو مؤرشف.');
+  if (!supplier) throw notFound(t('المورد المحدد غير موجود أو مؤرشف.'));
   const entry = addLedger(ctx, 'supplierLedger', supplier, currency, -amount, {
     referenceNumber: text(req.body.referenceNumber) || voucherNumber(ctx, 'PAY'),
     description: text(req.body.description) || 'سند صرف لمورد', debit: amount, credit: 0,
@@ -514,7 +516,7 @@ function recordPayment(ctx: DemoContext, req: DemoRequest, id: string): DemoResu
 function customerStatement(ctx: DemoContext, _req: DemoRequest, id: string, query: URLSearchParams): DemoResult {
   const currency = parseCurrency(query.get('currency') ?? 'IQD');
   const customer = ctx.db.customers.find((c) => c.id === id);
-  if (!customer) throw notFound('العميل المحدد غير موجود.');
+  if (!customer) throw notFound(t('العميل المحدد غير موجود.'));
   return ok({
     customerId: id, customerName: customer.name, currencyCode: currency, currentBalance: customer.balance[currency],
     lines: ctx.db.customerLedger
@@ -531,39 +533,39 @@ function invoiceHeader(body: any, label: string, costed: boolean): { currency: C
   const currency = parseCurrency(body?.currencyCode);
   const rate = body.invoiceExchangeRate ?? 1;
   if (!isNumber(rate) || rate <= 0 || !fits(rate, 4))
-    errors.invoiceExchangeRate = ['سعر الصرف يجب أن يكون أكبر من صفر وبحد أقصى 4 منازل عشرية.'];
-  if (!Array.isArray(body.lines) || body.lines.length === 0) errors.lines = [`يجب إضافة صنف واحد على الأقل ل${label}.`];
+    errors.invoiceExchangeRate = [t('سعر الصرف يجب أن يكون أكبر من صفر وبحد أقصى 4 منازل عشرية.')];
+  if (!Array.isArray(body.lines) || body.lines.length === 0) errors.lines = [t('يجب إضافة صنف واحد على الأقل ل{0}.', label)];
   else
     body.lines.forEach((line: any, i: number) => {
-      if (!isNumber(line?.quantity) || line.quantity <= 0) errors[`lines[${i}].quantity`] = ['كمية الصنف يجب أن تكون أكبر من صفر.'];
-      else if (!fits(line.quantity, 3)) errors[`lines[${i}].quantity`] = ['كمية الصنف تقبل 3 منازل عشرية كحد أقصى.'];
-      if (costed && (!isMoney(line?.unitCost, currency) || line.unitCost <= 0)) errors[`lines[${i}].unitCost`] = ['تكلفة الوحدة غير صالحة.'];
+      if (!isNumber(line?.quantity) || line.quantity <= 0) errors[`lines[${i}].quantity`] = [t('كمية الصنف يجب أن تكون أكبر من صفر.')];
+      else if (!fits(line.quantity, 3)) errors[`lines[${i}].quantity`] = [t('كمية الصنف تقبل 3 منازل عشرية كحد أقصى.')];
+      if (costed && (!isMoney(line?.unitCost, currency) || line.unitCost <= 0)) errors[`lines[${i}].unitCost`] = [t('تكلفة الوحدة غير صالحة.')];
     });
   if (!isMoney(body.paidAmount, currency))
     errors.paidAmount = [currency === 'IQD'
-      ? 'المبلغ المدفوع بالدينار العراقي يجب أن يكون عدداً صحيحاً غير سالب.'
-      : 'المبلغ المدفوع بالدولار يجب أن يكون غير سالب وبمنزلتين عشريتين كحد أقصى.'];
-  if (Object.keys(errors).length) throw invalid(`بيانات ${label} غير صالحة.`, errors);
+      ? t('المبلغ المدفوع بالدينار العراقي يجب أن يكون عدداً صحيحاً غير سالب.')
+      : t('المبلغ المدفوع بالدولار يجب أن يكون غير سالب وبمنزلتين عشريتين كحد أقصى.')];
+  if (Object.keys(errors).length) throw invalid(t('بيانات {0} غير صالحة.', label), errors);
   return { currency, rate, paid: body.paidAmount };
 }
 function requireRate(rate: number, action: string) {
   if (rate === 1) {
-    const message = `مطلوب سعر صرف صالح (> 0 ومختلف عن 1) عند ${action} بعملة مختلفة عن عملة تكلفة الصنف.`;
+    const message = t('مطلوب سعر صرف صالح (> 0 ومختلف عن 1) عند {0} بعملة مختلفة عن عملة تكلفة الصنف.', action);
     throw invalid(message, { invoiceExchangeRate: [message] });
   }
 }
 
 function createSale(ctx: DemoContext, req: DemoRequest): DemoResult {
-  const { currency, rate, paid } = invoiceHeader(req.body, 'فاتورة البيع', false);
+  const { currency, rate, paid } = invoiceHeader(req.body, t('فاتورة البيع'), false);
   const customer = ctx.db.customers.find((c) => c.id === req.body.customerId && c.isActive);
-  if (!customer) throw notFound('العميل المحدد غير موجود أو مؤرشف.');
-  const warehouse = activeWarehouse(ctx, req.body.warehouseId, 'المخزن المحدد غير موجود أو مؤرشف.');
+  if (!customer) throw notFound(t('العميل المحدد غير موجود أو مؤرشف.'));
+  const warehouse = activeWarehouse(ctx, req.body.warehouseId, t('المخزن المحدد غير موجود أو مؤرشف.'));
 
   const required = new Map<DbProduct, number>();
   const lines: DbSaleLine[] = req.body.lines.map((line: { productId: string; quantity: number }) => {
     const product = activeProduct(ctx, line.productId);
     required.set(product, quantity((required.get(product) ?? 0) + line.quantity));
-    if (currency !== product.costCurrency) requireRate(rate, 'البيع');
+    if (currency !== product.costCurrency) requireRate(rate, t('البيع'));
     const unitPrice = currency === 'USD' ? product.usdPrice : product.iqdPrice;
     return {
       productId: product.id, quantity: line.quantity, unitPrice,
@@ -573,17 +575,17 @@ function createSale(ctx: DemoContext, req: DemoRequest): DemoResult {
   });
   for (const [product, qty] of required) {
     const available = stockIn(product, warehouse.id);
-    if (qty > available) throw conflict(`الكمية المطلوبة للصنف «${product.name}» (${qty}) تتجاوز الرصيد المتوفر (${available}).`);
+    if (qty > available) throw conflict(t('الكمية المطلوبة للصنف «{0}» ({1}) تتجاوز الرصيد المتوفر ({2}).', sampleText(product.name), qty, available));
   }
 
   const totalAmount = money(lines.reduce((sum, l) => sum + l.lineTotal, 0), currency);
-  if (paid > totalAmount) throw invalid('المبلغ المدفوع لا يمكن أن يتجاوز إجمالي الفاتورة.');
+  if (paid > totalAmount) throw invalid(t('المبلغ المدفوع لا يمكن أن يتجاوز إجمالي الفاتورة.'));
   const remainingAmount = money(totalAmount - paid, currency);
   const limit = currency === 'USD' ? customer.usdCreditLimit : customer.iqdCreditLimit;
   const overLimit = remainingAmount > 0 && money(customer.balance[currency] + remainingAmount, currency) > limit;
   if (overLimit) {
-    if (!req.body.creditOverrideRequested) throw conflict('تجاوز سقف الائتمان: يتطلب اعتماد المالك لترحيل هذه الفاتورة الآجلة.');
-    if (ctx.role !== 'Owner') throw forbidden('اعتماد تجاوز سقف الائتمان محصور بصلاحية المالك فقط.');
+    if (!req.body.creditOverrideRequested) throw conflict(t('تجاوز سقف الائتمان: يتطلب اعتماد المالك لترحيل هذه الفاتورة الآجلة.'));
+    if (ctx.role !== 'Owner') throw forbidden(t('اعتماد تجاوز سقف الائتمان محصور بصلاحية المالك فقط.'));
   }
 
   const id = ctx.newId();
@@ -608,14 +610,14 @@ function createSale(ctx: DemoContext, req: DemoRequest): DemoResult {
 
 function returnSale(ctx: DemoContext, _req: DemoRequest, id: string): DemoResult {
   const sale = ctx.db.sales.find((s) => s.id === id);
-  if (!sale) throw notFound('فاتورة البيع غير موجودة.');
-  if (sale.isReturned) throw conflict('تم تسجيل مرتجع لهذه الفاتورة مسبقاً.');
+  if (!sale) throw notFound(t('فاتورة البيع غير موجودة.'));
+  if (sale.isReturned) throw conflict(t('تم تسجيل مرتجع لهذه الفاتورة مسبقاً.'));
   const customer = ctx.db.customers.find((c) => c.id === sale.customerId);
-  if (!customer?.isActive) throw conflict('لا يمكن ترحيل الحركة على سجل مؤرشف.');
+  if (!customer?.isActive) throw conflict(t('لا يمكن ترحيل الحركة على سجل مؤرشف.'));
   const referenceNumber = `RET-${sale.invoiceNumber}`;
   for (const line of sale.lines) {
     const product = ctx.db.products.find((p) => p.id === line.productId);
-    if (!product) throw conflict('لا يمكن ترحيل الحركة على سجل مؤرشف.');
+    if (!product) throw conflict(t('لا يمكن ترحيل الحركة على سجل مؤرشف.'));
     product.isArchived = false; // a product holding stock must not stay archived
     const unitCost = convertCost(line.unitCostAtSale, sale.currencyCode, product.costCurrency, sale.exchangeRate);
     setCost(ctx, product, mwac(totalStock(product), product.avgCost, line.quantity, unitCost));
@@ -631,7 +633,7 @@ function returnSale(ctx: DemoContext, _req: DemoRequest, id: string): DemoResult
 
 function printSale(ctx: DemoContext, _req: DemoRequest, id: string): DemoResult {
   const sale = ctx.db.sales.find((s) => s.id === id);
-  if (!sale) throw notFound('فاتورة البيع غير موجودة.');
+  if (!sale) throw notFound(t('فاتورة البيع غير موجودة.'));
   const customer = ctx.db.customers.find((c) => c.id === sale.customerId);
   return ok({
     id, invoiceNumber: sale.invoiceNumber, tenantName: TENANT_NAME, customerName: customer?.name ?? '',
@@ -651,10 +653,10 @@ function printSale(ctx: DemoContext, _req: DemoRequest, id: string): DemoResult 
 // ---- purchases ----------------------------------------------------------------------------
 
 function createPurchase(ctx: DemoContext, req: DemoRequest): DemoResult {
-  const { currency, rate, paid } = invoiceHeader(req.body, 'فاتورة الشراء', true);
+  const { currency, rate, paid } = invoiceHeader(req.body, t('فاتورة الشراء'), true);
   const supplier = ctx.db.suppliers.find((s) => s.id === req.body.supplierId && s.isActive);
-  if (!supplier) throw notFound('المورد المحدد غير موجود أو مؤرشف.');
-  const warehouse = activeWarehouse(ctx, req.body.warehouseId, 'المخزن المستلم غير موجود أو مؤرشف.');
+  if (!supplier) throw notFound(t('المورد المحدد غير موجود أو مؤرشف.'));
+  const warehouse = activeWarehouse(ctx, req.body.warehouseId, t('المخزن المستلم غير موجود أو مؤرشف.'));
   const id = ctx.newId();
   const invoiceNumber = `PUR-${stamp(ctx)}-${shortId(id)}`;
   // Voiding is only safe while nothing has been paid; remember where the supplier account stood.
@@ -665,7 +667,7 @@ function createPurchase(ctx: DemoContext, req: DemoRequest): DemoResult {
     const product = activeProduct(ctx, line.productId);
     const pre = before.get(product) ?? { quantity: totalStock(product), mwac: product.avgCost };
     before.set(product, pre);
-    if (currency !== product.costCurrency) requireRate(rate, 'الشراء');
+    if (currency !== product.costCurrency) requireRate(rate, t('الشراء'));
     const unitCostInCostCurrency = convertCost(line.unitCost, currency, product.costCurrency, rate);
     setCost(ctx, product, mwac(totalStock(product), product.avgCost, line.quantity, unitCostInCostCurrency));
     moveStock(ctx, product, warehouse.id, line.quantity, 'PurchaseIn', invoiceNumber, unitCostInCostCurrency);
@@ -678,7 +680,7 @@ function createPurchase(ctx: DemoContext, req: DemoRequest): DemoResult {
   for (const line of lines) line.receiptVersion = inventoryVersion(activeProduct(ctx, line.productId));
 
   const totalAmount = money(lines.reduce((sum, l) => sum + l.lineTotal, 0), currency);
-  if (paid > totalAmount) throw invalid('المبلغ المدفوع لا يمكن أن يتجاوز إجمالي فاتورة الشراء.');
+  if (paid > totalAmount) throw invalid(t('المبلغ المدفوع لا يمكن أن يتجاوز إجمالي فاتورة الشراء.'));
   const remainingAmount = money(totalAmount - paid, currency);
   addLedger(ctx, 'supplierLedger', supplier, currency, remainingAmount, {
     referenceNumber: invoiceNumber, description: `فاتورة شراء ${invoiceNumber}`, debit: paid, credit: totalAmount,
@@ -704,10 +706,10 @@ function effectiveStatus(ctx: DemoContext, purchase: DbPurchase): DbPurchaseStat
 
 function openPurchase(ctx: DemoContext, id: string): { purchase: DbPurchase; supplier: DbSupplier } {
   const purchase = ctx.db.purchases.find((p) => p.id === id);
-  if (!purchase) throw notFound('فاتورة الشراء غير موجودة.');
-  if (purchase.status === 'Voided' || purchase.status === 'CreditNoteIssued') throw conflict('تمت معالجة فاتورة الشراء هذه مسبقاً.');
+  if (!purchase) throw notFound(t('فاتورة الشراء غير موجودة.'));
+  if (purchase.status === 'Voided' || purchase.status === 'CreditNoteIssued') throw conflict(t('تمت معالجة فاتورة الشراء هذه مسبقاً.'));
   const supplier = ctx.db.suppliers.find((s) => s.id === purchase.supplierId);
-  if (!supplier?.isActive) throw conflict('لا يمكن ترحيل الحركة على سجل مؤرشف.');
+  if (!supplier?.isActive) throw conflict(t('لا يمكن ترحيل الحركة على سجل مؤرشف.'));
   return { purchase, supplier };
 }
 function quantitiesByProduct(ctx: DemoContext, purchase: DbPurchase) {
@@ -724,18 +726,18 @@ function quantitiesByProduct(ctx: DemoContext, purchase: DbPurchase) {
 function voidPurchase(ctx: DemoContext, _req: DemoRequest, id: string): DemoResult {
   const { purchase, supplier } = openPurchase(ctx, id);
   if (purchase.status === 'PartiallySold')
-    throw conflict('تم بيع جزء من البضاعة بعد هذه الشحنة — لا يمكن إلغاء الفاتورة مباشرة؛ استخدم مرتجع مشتريات / إشعار دائن.');
+    throw conflict(t('تم بيع جزء من البضاعة بعد هذه الشحنة — لا يمكن إلغاء الفاتورة مباشرة؛ استخدم مرتجع مشتريات / إشعار دائن.'));
   const currency = purchase.currencyCode;
   if (purchase.paidAmount !== 0 || purchase.remainingAmount !== purchase.totalAmount ||
       purchase.voidPaymentCheckpoint !== (supplier.lastPayment[currency] ?? '') || supplier.balance[currency] < purchase.totalAmount)
-    throw conflict('لا يمكن إثبات أن الفاتورة غير مسددة. استخدم إشعاراً دائناً مؤكداً من المورد.');
+    throw conflict(t('لا يمكن إثبات أن الفاتورة غير مسددة. استخدم إشعاراً دائناً مؤكداً من المورد.'));
 
   const referenceNumber = `VOID-${purchase.invoiceNumber}`;
   for (const [product, { quantity: qty, first }] of quantitiesByProduct(ctx, purchase)) {
     if (stockIn(product, purchase.warehouseId) < qty)
-      throw conflict('لا يمكن إلغاء فاتورة الشراء لعدم توفر الكمية الكاملة في المخزن — استخدم مرتجع المشتريات / إشعار دائن.');
+      throw conflict(t('لا يمكن إلغاء فاتورة الشراء لعدم توفر الكمية الكاملة في المخزن — استخدم مرتجع المشتريات / إشعار دائن.'));
     if (first.preReceiptQuantity !== quantity(totalStock(product) - qty) || inventoryVersion(product) !== first.receiptVersion)
-      throw conflict('تعذر إثبات إمكانية استعادة تكلفة المخزون بدقة. لم تُلغَ فاتورة الشراء.');
+      throw conflict(t('تعذر إثبات إمكانية استعادة تكلفة المخزون بدقة. لم تُلغَ فاتورة الشراء.'));
     moveStock(ctx, product, purchase.warehouseId, -qty, 'PurchaseVoidOut', referenceNumber, first.unitCostInCostCurrency);
     setCost(ctx, product, first.preReceiptMwac);
   }
@@ -750,23 +752,23 @@ function voidPurchase(ctx: DemoContext, _req: DemoRequest, id: string): DemoResu
 
 function returnPurchase(ctx: DemoContext, req: DemoRequest, id: string): DemoResult {
   const confirmed = req.body?.confirmedCreditNoteAmount;
-  if (!isNumber(confirmed)) throw invalid('يجب تأكيد مبلغ إشعار المورد الدائن.');
+  if (!isNumber(confirmed)) throw invalid(t('يجب تأكيد مبلغ إشعار المورد الدائن.'));
   const returned: Array<{ productId: string; returnedQuantity: number }> = req.body.returnedLines ?? [];
   if (new Set(returned.map((l) => l.productId)).size !== returned.length)
-    throw invalid('لا يمكن تكرار نفس الصنف في سطور المرتجع الفعلي.');
+    throw invalid(t('لا يمكن تكرار نفس الصنف في سطور المرتجع الفعلي.'));
   const { purchase, supplier } = openPurchase(ctx, id);
   if (confirmed !== purchase.totalAmount || purchase.totalAmount <= 0)
-    throw invalid('يجب أن يطابق مبلغ الإشعار الدائن كامل مبلغ الفاتورة.');
+    throw invalid(t('يجب أن يطابق مبلغ الإشعار الدائن كامل مبلغ الفاتورة.'));
 
   const purchased = quantitiesByProduct(ctx, purchase);
   const referenceNumber = `CN-${purchase.invoiceNumber}`;
   for (const { productId, returnedQuantity: qty } of returned) {
     if (!isNumber(qty) || qty < 0 || !fits(qty, 3))
-      throw invalid('كمية المرتجع الفعلي يجب أن تكون صفراً أو أكثر وبحد أقصى 3 منازل عشرية.');
+      throw invalid(t('كمية المرتجع الفعلي يجب أن تكون صفراً أو أكثر وبحد أقصى 3 منازل عشرية.'));
     const product = [...purchased.keys()].find((p) => p.id === productId);
-    if (!product) throw invalid('الصنف المحدد للمرتجع الفعلي غير موجود ضمن هذه الفاتورة.');
-    if (qty > purchased.get(product)!.quantity) throw invalid('كمية المرتجع الفعلي تتجاوز الكمية المشتراة في الفاتورة.');
-    if (qty > stockIn(product, purchase.warehouseId)) throw conflict('الكمية المتوفرة في المخزن غير كافية لتنفيذ المرتجع الفعلي المحدد.');
+    if (!product) throw invalid(t('الصنف المحدد للمرتجع الفعلي غير موجود ضمن هذه الفاتورة.'));
+    if (qty > purchased.get(product)!.quantity) throw invalid(t('كمية المرتجع الفعلي تتجاوز الكمية المشتراة في الفاتورة.'));
+    if (qty > stockIn(product, purchase.warehouseId)) throw conflict(t('الكمية المتوفرة في المخزن غير كافية لتنفيذ المرتجع الفعلي المحدد.'));
     if (qty > 0) moveStock(ctx, product, purchase.warehouseId, -qty, 'PurchaseReturnOut', referenceNumber);
   }
   addLedger(ctx, 'supplierLedger', supplier, purchase.currencyCode, -purchase.totalAmount, {
@@ -833,7 +835,7 @@ function operationalReports(ctx: DemoContext, _req: DemoRequest, _id: string, qu
   const { db } = ctx;
   const period = (query.get('salesPeriod') ?? 'all').trim().toLowerCase() || 'all';
   if (!['all', 'daily', 'monthly'].includes(period))
-    throw invalid('فترة تقرير المبيعات والأرباح غير صالحة.', { salesPeriod: ['الفترة يجب أن تكون: all أو daily أو monthly.'] });
+    throw invalid(t('فترة تقرير المبيعات والأرباح غير صالحة.'), { salesPeriod: [t('الفترة يجب أن تكون: all أو daily أو monthly.')] });
   let reference: string | null = null;
   if (period !== 'all') {
     const date = query.get('date')?.trim() || baghdadDate(ctx.now);
@@ -841,7 +843,7 @@ function operationalReports(ctx: DemoContext, _req: DemoRequest, _id: string, qu
     const full = date.length === 7 ? `${date}-01` : date;
     const parsed = Date.parse(`${full}T00:00:00Z`);
     if (!wellFormed || Number.isNaN(parsed) || new Date(parsed).toISOString().slice(0, 10) !== full)
-      throw invalid('صيغة تاريخ التقرير غير صالحة.', { date: ['يرجى إدخال تاريخ صالح بصيغة YYYY-MM-DD (أو YYYY-MM للتقرير الشهري).'] });
+      throw invalid(t('صيغة تاريخ التقرير غير صالحة.'), { date: [t('يرجى إدخال تاريخ صالح بصيغة YYYY-MM-DD (أو YYYY-MM للتقرير الشهري).')] });
     reference = full.slice(0, period === 'monthly' ? 7 : 10);
   }
   const inPeriod = db.sales.filter((s) => reference === null || baghdadDate(Date.parse(s.createdAtUtc)).startsWith(reference));
@@ -899,14 +901,14 @@ const HANDLERS: Handler[] = [
     return created(warehouse);
   }, CATALOG),
   route('PUT', '/warehouses/:id', (ctx, req, id) => {
-    const warehouse = editable(ctx.db.warehouses, id, 'المخزن المحدد غير موجود.', 'لا يمكن تعديل مخزن مؤرشف.');
+    const warehouse = editable(ctx.db.warehouses, id, t('المخزن المحدد غير موجود.'), t('لا يمكن تعديل مخزن مؤرشف.'));
     return ok(Object.assign(warehouse, warehouseFields(ctx, req.body, id)));
   }, CATALOG),
   route('DELETE', '/warehouses/:id', ({ db }, _req, id) => {
     const warehouse = db.warehouses.find((w) => w.id === id);
-    if (!warehouse) throw notFound('المخزن المحدد غير موجود.');
+    if (!warehouse) throw notFound(t('المخزن المحدد غير موجود.'));
     if (db.products.some((p) => stockIn(p, id) > 0))
-      throw conflict('لا يمكن أرشفة مخزن يحتوي على رصيد بضاعة موجب. قم بنقل البضاعة أولاً.');
+      throw conflict(t('لا يمكن أرشفة مخزن يحتوي على رصيد بضاعة موجب. قم بنقل البضاعة أولاً.'));
     warehouse.isActive = false;
     return noContent;
   }, CATALOG),
@@ -914,15 +916,15 @@ const HANDLERS: Handler[] = [
   route('GET', '/products', ({ db }) => ok(byName(db.products.filter((p) => !p.isArchived)).map(productDto))),
   route('GET', '/products/barcode/:id', ({ db }, _req, barcode) => {
     const product = db.products.find((p) => !p.isArchived && p.barcode === barcode);
-    if (!product) throw notFound('لا يوجد صنف بهذا الباركود.');
+    if (!product) throw notFound(t('لا يوجد صنف بهذا الباركود.'));
     return ok(productDto(product));
   }),
   route('POST', '/products', (ctx, req) => once(ctx, req, 'product.create', () => createProduct(ctx, req)), CATALOG),
   route('PUT', '/products/:id', updateProduct, CATALOG),
   route('DELETE', '/products/:id', ({ db }, _req, id) => {
     const product = db.products.find((p) => p.id === id);
-    if (!product) throw notFound('الصنف المحدد غير موجود.');
-    if (totalStock(product) > 0) throw conflict('لا يمكن أرشفة صنف له مخزون متبقٍّ.');
+    if (!product) throw notFound(t('الصنف المحدد غير موجود.'));
+    if (totalStock(product) > 0) throw conflict(t('لا يمكن أرشفة صنف له مخزون متبقٍّ.'));
     product.isArchived = true;
     return noContent;
   }, CATALOG),
@@ -940,10 +942,10 @@ const HANDLERS: Handler[] = [
     return created(customerDto(customer));
   }), SELLERS),
   route('PUT', '/customers/:id', ({ db }, req, id) => {
-    const customer = editable(db.customers, id, 'العميل المحدد غير موجود.', 'لا يمكن تعديل عميل مؤرشف.');
+    const customer = editable(db.customers, id, t('العميل المحدد غير موجود.'), t('لا يمكن تعديل عميل مؤرشف.'));
     return ok(customerDto(Object.assign(customer, customerFields(req.body))));
   }, SELLERS),
-  route('DELETE', '/customers/:id', ({ db }, _req, id) => archiveParty(db.customers, id, 'العميل المحدد غير موجود.'), OWNER),
+  route('DELETE', '/customers/:id', ({ db }, _req, id) => archiveParty(db.customers, id, t('العميل المحدد غير موجود.')), OWNER),
   posting('/customers/:id/receipts', 'RecordCustomerReceipt', recordReceipt, SELLERS),
   route('GET', '/customers/:id/statement', customerStatement),
 
@@ -956,10 +958,10 @@ const HANDLERS: Handler[] = [
     return created(supplierDto(supplier));
   }), CATALOG),
   route('PUT', '/suppliers/:id', ({ db }, req, id) => {
-    const supplier = editable(db.suppliers, id, 'المورد المحدد غير موجود.', 'لا يمكن تعديل مورد مؤرشف.');
+    const supplier = editable(db.suppliers, id, t('المورد المحدد غير موجود.'), t('لا يمكن تعديل مورد مؤرشف.'));
     return ok(supplierDto(Object.assign(supplier, supplierFields(req.body))));
   }, CATALOG),
-  route('DELETE', '/suppliers/:id', ({ db }, _req, id) => archiveParty(db.suppliers, id, 'المورد المحدد غير موجود.'), OWNER),
+  route('DELETE', '/suppliers/:id', ({ db }, _req, id) => archiveParty(db.suppliers, id, t('المورد المحدد غير موجود.')), OWNER),
   posting('/suppliers/:id/payments', 'RecordSupplierPayment', recordPayment, OWNER),
 
   route('GET', '/sales-invoices', ({ db }, _req, _id, query) =>
@@ -990,8 +992,8 @@ export function dispatch(ctx: DemoContext, req: DemoRequest): DemoResult {
     const match = handler.pattern.exec(url.pathname);
     if (!match) continue;
     if (handler.roles && !handler.roles.includes(ctx.role))
-      throw forbidden('ليس لديك الصلاحية الكافية لتنفيذ هذا الإجراء حسب دورك الوظيفي.');
+      throw forbidden(t('ليس لديك الصلاحية الكافية لتنفيذ هذا الإجراء حسب دورك الوظيفي.'));
     return handler.run(ctx, req, decodeURIComponent(match[1] ?? ''), url.searchParams);
   }
-  throw notFound('هذا المسار غير متاح في النسخة التجريبية.');
+  throw notFound(t('هذا المسار غير متاح في النسخة التجريبية.'));
 }

@@ -1,7 +1,7 @@
 # TradeCore Demo
 
-An interactive demo of TradeCore, a wholesale and warehouse management app for Iraqi traders: Arabic, right-to-left,
-with separate Iraqi dinar and US dollar ledgers.
+An interactive demo of TradeCore, a wholesale and warehouse management app for Iraqi traders, with separate Iraqi dinar
+and US dollar ledgers. The interface is in Arabic (right-to-left) and English (left-to-right).
 
 Everything runs in the visitor's browser. There is no server, database or account.
 
@@ -15,6 +15,15 @@ A welcome screen asks each visitor how to begin:
 
 The choice and every change stay in the visitor's own browser. «إعادة ضبط التجربة», in the bar above every screen,
 deletes them after a confirmation and returns to the welcome screen.
+
+## Two languages
+
+The button in the bar above every screen switches between Arabic, the default, and English. The switch is immediate and
+keeps half-typed forms; the choice stays in the browser, even after a reset. The sample records are translated too, while
+names the visitor types are shown as typed.
+
+In code, `t('النص العربي')` looks up the English text in `src/i18n/en.ts`. A string without a translation fails
+`npm run typecheck`.
 
 ## Run it
 
@@ -38,6 +47,7 @@ variables are needed.
 - `src/demo/seed.ts`: the fictional data, dated relative to today
 - `src/demo/storage.ts`: each visitor's chosen mode and copy of the data, in `localStorage`
 - `src/demo/ModeSelectView.tsx`: the welcome screen
+- `src/lib/i18n.ts`, `src/i18n/en.ts`: language switching and the English text
 - `src/pages`, `src/components`: the interface
 
 The three roles are for exploring the interface; they are not a security boundary.

@@ -3,6 +3,7 @@ import { ArrowRight, Check, Database, Sprout } from 'lucide-react';
 import { Brand } from '@/components/layout/Brand';
 import { Button } from '@/components/ui/button';
 import { startDemo, type DemoMode } from './storage';
+import { t } from '@/lib/i18n';
 
 export interface ModeSelectViewProps {
   /** Runs once the chosen mode is stored. */
@@ -37,7 +38,7 @@ export function ModeSelectView({ onStarted, onBackToLanding }: ModeSelectViewPro
     try {
       startDemo(mode);
     } catch {
-      setError('تعذر حفظ البيانات في متصفحك. أفرغ بعض مساحة التخزين ثم أعد المحاولة.');
+      setError(t('تعذر حفظ البيانات في متصفحك. أفرغ بعض مساحة التخزين ثم أعد المحاولة.'));
       return;
     }
     onStarted();
@@ -46,27 +47,27 @@ export function ModeSelectView({ onStarted, onBackToLanding }: ModeSelectViewPro
   return (
     <section id="view-mode" aria-labelledby="modeTitle">
       <Brand />
-      <h1 id="modeTitle">أهلاً بك في تريدكور</h1>
-      <p>كيف تريد أن تبدأ التجربة؟</p>
+      <h1 id="modeTitle">{t('أهلاً بك في تريدكور')}</h1>
+      <p>{t('كيف تريد أن تبدأ التجربة؟')}</p>
       <div className="mode-options">
         {MODES.map(({ mode, icon: Icon, title, note, points, action }) => (
           <article key={mode}>
-            <h2><Icon size={22} aria-hidden="true" />{title}</h2>
-            <p>{note}</p>
+            <h2><Icon size={22} aria-hidden="true" />{t(title)}</h2>
+            <p>{t(note)}</p>
             <ul>
-              {points.map((point) => <li key={point}><Check size={16} aria-hidden="true" />{point}</li>)}
+              {points.map((point) => <li key={point}><Check size={16} aria-hidden="true" />{t(point)}</li>)}
             </ul>
             <Button data-demo-mode={mode} variant={mode === 'seeded' ? 'primary' : 'default'} onClick={() => choose(mode)}>
-              {action}
+              {t(action)}
             </Button>
           </article>
         ))}
       </div>
       {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
-      <p className="mode-note">تُحفظ تجربتك في متصفحك فقط، ويمكنك العودة إلى هذه الشاشة متى شئت من «إعادة ضبط التجربة».</p>
+      <p className="mode-note">{t('تُحفظ تجربتك في متصفحك فقط، ويمكنك العودة إلى هذه الشاشة متى شئت من «إعادة ضبط التجربة».')}</p>
       {onBackToLanding && (
         <button type="button" className="demo-back" onClick={onBackToLanding}>
-          <ArrowRight size={16} aria-hidden="true" />العودة إلى الصفحة التعريفية
+          <ArrowRight size={16} aria-hidden="true" />{t('العودة إلى الصفحة التعريفية')}
         </button>
       )}
     </section>

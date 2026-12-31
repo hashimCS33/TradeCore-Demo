@@ -56,6 +56,7 @@ import type {
   UiStateMode,
   WarehouseStockSummary,
 } from '@/types/trade';
+import { sampleText, t, useLang } from '@/lib/i18n';
 
 function formatApiError(err: unknown): string {
   if (err instanceof ApiError) {
@@ -64,14 +65,14 @@ function formatApiError(err: unknown): string {
       if (first) return first;
     }
     if (err.status === 403) {
-      return err.problem.detail ?? 'ليس لديك الصلاحية الكافية لتنفيذ هذا الإجراء حسب دورك الوظيفي.';
+      return err.problem.detail ?? t('ليس لديك الصلاحية الكافية لتنفيذ هذا الإجراء حسب دورك الوظيفي.');
     }
     if (err.status === 401) {
-      return err.problem.detail ?? 'انتهت الجلسة أو يرجى تسجيل الدخول مجدداً.';
+      return err.problem.detail ?? t('انتهت الجلسة أو يرجى تسجيل الدخول مجدداً.');
     }
-    return err.problem.detail ?? err.problem.title ?? 'حدث خطأ في الاتصال بالخادم.';
+    return err.problem.detail ?? err.problem.title ?? t('حدث خطأ في الاتصال بالخادم.');
   }
-  return 'تعذر الاتصال بالخادم. تحقق من تشغيل واجهة API.';
+  return t('تعذر الاتصال بالخادم. تحقق من تشغيل واجهة API.');
 }
 
 const loadLanding = () => import('@/pages/LandingPageView');
@@ -98,6 +99,7 @@ function navigatePath(path: string) {
 }
 
 export function DashboardPilotPage() {
+  const lang = useLang();
   const [routePath, setRoutePath] = React.useState<string>(() => readCurrentPath());
   const [authUser, setAuthUser] = React.useState<AuthUserDto | null>(null);
   const [authChecked, setAuthChecked] = React.useState<boolean>(false);
@@ -243,6 +245,15 @@ export function DashboardPilotPage() {
     };
   }, [loadWorkspace, goToRoute]);
 
+  // Names and labels inside the snapshot are in the language it was loaded in.
+  const loadedLang = React.useRef(lang);
+  React.useEffect(() => {
+    if (loadedLang.current === lang) return;
+    loadedLang.current = lang;
+    setToastMsg(null);
+    if (authUser) void loadWorkspace(authUser);
+  }, [lang, authUser, loadWorkspace]);
+
   // Enforce role-based hub access client-side in addition to server-side [Authorize]
   React.useEffect(() => {
     if (!authUser) return;
@@ -265,7 +276,7 @@ export function DashboardPilotPage() {
       goToRoute('/app');
       await loadWorkspace(res.user);
       showToast(
-        `مرحباً ${res.user.fullName} — ${getDemoMode() === 'scratch' ? 'نشاطك التجاري جاهز لتبدأ بناءه.' : 'جرّب بحرية، فكل البيانات هنا وهمية.'}`,
+        t('مرحباً {0} — {1}', sampleText(res.user.fullName), getDemoMode() === 'scratch' ? t('نشاطك التجاري جاهز لتبدأ بناءه.') : t('جرّب بحرية، فكل البيانات هنا وهمية.')),
       );
       return { ok: true };
     } catch (err) {
@@ -282,7 +293,7 @@ export function DashboardPilotPage() {
     resetSession();
     setAuthUser(null);
     goToRoute('/login');
-    showToast('تم تسجيل الخروج وإبطال الجلسة فوراً.');
+    showToast(t('تم تسجيل الخروج وإبطال الجلسة فوراً.'));
   };
 
   const toggleTheme = React.useCallback(() => {
@@ -305,7 +316,7 @@ export function DashboardPilotPage() {
   if (!authChecked) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-canvas text-ink">
-        <p className="text-[14px] font-semibold text-muted">جارٍ التحقق من الجلسة الآمنة...</p>
+        <p className="text-[14px] font-semibold text-muted">{t('جارٍ التحقق من الجلسة الآمنة...')}</p>
       </main>
     );
   }
@@ -355,9 +366,9 @@ export function DashboardPilotPage() {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-ink">
         <p className="text-[14px] font-semibold text-muted">
-          {workspaceUiFailed ? 'تعذر تحميل مساحة العمل. تحقق من الاتصال ثم أعد المحاولة.' : 'جارٍ تحميل مساحة العمل...'}
+          {workspaceUiFailed ? t('تعذر تحميل مساحة العمل. تحقق من الاتصال ثم أعد المحاولة.') : t('جارٍ تحميل مساحة العمل...')}
         </p>
-        {workspaceUiFailed && <Button onClick={() => window.location.reload()}>إعادة المحاولة</Button>}
+        {workspaceUiFailed && <Button onClick={() => window.location.reload()}>{t('إعادة المحاولة')}</Button>}
       </main>
     );
   }
@@ -432,41 +443,41 @@ export function DashboardPilotPage() {
   const canSell = canCreateSalesOrReceipts(authUser.role);
   // What is still missing before the first invoice of each kind can be written.
   const missingCatalog = [
-    ...(warehouses.length ? [] : [{ label: 'إضافة مخزن', onAdd: canStock ? openInventory : undefined }]),
-    ...(products.length ? [] : [{ label: 'إضافة صنف', onAdd: canStock ? openInventory : undefined }]),
+    ...(warehouses.length ? [] : [{ label: t('إضافة مخزن'), onAdd: canStock ? openInventory : undefined }]),
+    ...(products.length ? [] : [{ label: t('إضافة صنف'), onAdd: canStock ? openInventory : undefined }]),
   ];
   const missingForSale = [
     ...missingCatalog,
-    ...(customers.length ? [] : [{ label: 'إضافة عميل', onAdd: openCustomers }]),
+    ...(customers.length ? [] : [{ label: t('إضافة عميل'), onAdd: openCustomers }]),
   ];
   const missingForPurchase = [
     ...missingCatalog,
-    ...(suppliers.length ? [] : [{ label: 'إضافة مورد', onAdd: openSuppliers }]),
+    ...(suppliers.length ? [] : [{ label: t('إضافة مورد'), onAdd: openSuppliers }]),
   ];
   const setupSteps = [
     ...(canStock
       ? [
-          { label: 'إضافة مخزن', done: warehouses.length > 0, onOpen: openInventory },
-          { label: 'إضافة الأصناف', done: products.length > 0, onOpen: openInventory },
+          { label: t('إضافة مخزن'), done: warehouses.length > 0, onOpen: openInventory },
+          { label: t('إضافة الأصناف'), done: products.length > 0, onOpen: openInventory },
         ]
       : []),
     ...(canBuy
       ? [
-          { label: 'إضافة مورد', done: suppliers.length > 0, onOpen: openSuppliers },
-          { label: 'استلام بضاعة بفاتورة شراء', done: purchases.length > 0, onOpen: handleOpenNewPurchase },
+          { label: t('إضافة مورد'), done: suppliers.length > 0, onOpen: openSuppliers },
+          { label: t('استلام بضاعة بفاتورة شراء'), done: purchases.length > 0, onOpen: handleOpenNewPurchase },
         ]
       : []),
     ...(canSell
       ? [
-          { label: 'إضافة عميل', done: customers.length > 0, onOpen: openCustomers },
-          { label: 'إصدار أول فاتورة بيع', done: salesInvoices.length > 0, onOpen: handleOpenNewSale },
+          { label: t('إضافة عميل'), done: customers.length > 0, onOpen: openCustomers },
+          { label: t('إصدار أول فاتورة بيع'), done: salesInvoices.length > 0, onOpen: handleOpenNewSale },
         ]
       : []),
   ];
   const tourSteps = [
-    { label: 'مراجعة الأصناف والمخازن', done: true, onOpen: openInventory },
-    ...(canSell ? [{ label: 'إصدار فاتورة بيع بالجملة', done: true, onOpen: handleOpenNewSale }] : []),
-    { label: 'متابعة الذمم وصافي الربح', done: true, onOpen: () => setActiveSection('reports') },
+    { label: t('مراجعة الأصناف والمخازن'), done: true, onOpen: openInventory },
+    ...(canSell ? [{ label: t('إصدار فاتورة بيع بالجملة'), done: true, onOpen: handleOpenNewSale }] : []),
+    { label: t('متابعة الذمم وصافي الربح'), done: true, onOpen: () => setActiveSection('reports') },
   ];
   const settingUp = demoMode === 'scratch' && setupSteps.some((step) => !step.done);
   const quickStartOpen = quickStart ?? settingUp;
@@ -497,7 +508,7 @@ export function DashboardPilotPage() {
       });
       void loadWorkspace(authUser);
       showToast(
-        `تم ترحيل الفاتورة ${res.invoiceNumber}${res.creditOverrideApproved ? ' (باعتماد تجاوز السقف)' : ''} وتحديث المخزون والذمة.`,
+        t('تم ترحيل الفاتورة {0}{1} وتحديث المخزون والذمة.', res.invoiceNumber, res.creditOverrideApproved ? t(' (باعتماد تجاوز السقف)') : ''),
       );
       return true;
     } catch (err) {
@@ -530,7 +541,7 @@ export function DashboardPilotPage() {
         })),
       });
       void loadWorkspace(authUser);
-      showToast(`تم ترحيل فاتورة الشراء ${res.invoiceNumber} وتحديث متوسط التكلفة والمخزون.`);
+      showToast(t('تم ترحيل فاتورة الشراء {0} وتحديث متوسط التكلفة والمخزون.', res.invoiceNumber));
       return true;
     } catch (err) {
       showToast(formatApiError(err));
@@ -549,8 +560,8 @@ export function DashboardPilotPage() {
         onToggleTheme={toggleTheme}
         onOpenReceipt={() => setReceiptOpen(true)}
         onOpenSales={handleOpenNewSale}
-        activeWarehouseName={warehouses[0]?.name ?? (snapshot ? 'لا توجد مخازن بعد' : 'المخزن الرئيسي')}
-        userName={authUser.fullName}
+        activeWarehouseName={warehouses[0]?.name ?? (snapshot ? t('لا توجد مخازن بعد') : t('المخزن الرئيسي'))}
+        userName={sampleText(authUser.fullName)}
         userEmail={authUser.email}
         onOpenCustomers={() => { setActiveSection('sales'); setSalesSubTab('customers'); window.scrollTo(0, 0); }}
         onOpenPurchase={handleOpenNewPurchase}
@@ -571,17 +582,17 @@ export function DashboardPilotPage() {
           >
             <span>
               {apiErrorBanner ??
-                'تعذّر حفظ التعديل: تم تحديث رصيد الصنف أو الفاتورة من مستخدم آخر. حدّث البيانات قبل إعادة المحاولة.'}
+                t('تعذّر حفظ التعديل: تم تحديث رصيد الصنف أو الفاتورة من مستخدم آخر. حدّث البيانات قبل إعادة المحاولة.')}
             </span>
             <Button size="sm" onClick={() => void loadWorkspace(authUser)}>
-              تحديث البيانات الآن
+              {t('تحديث البيانات الآن')}
             </Button>
           </div>
         )}
 
         {refreshing && (
           <p role="status" className="print-hide m-0 text-[12.5px] font-semibold text-muted">
-            جارٍ تحديث البيانات...
+            {t('جارٍ تحديث البيانات...')}
           </p>
         )}
 
@@ -589,7 +600,7 @@ export function DashboardPilotPage() {
           <section
             id="loadingSkeleton"
             aria-busy="true"
-            aria-label="جارٍ تحميل البيانات"
+            aria-label={t('جارٍ تحميل البيانات')}
             className="flex flex-col gap-4"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -610,18 +621,18 @@ export function DashboardPilotPage() {
         {uiState === 'empty' && (
           <section
             id="emptyState"
-            aria-label="لا توجد بيانات"
+            aria-label={t('لا توجد بيانات')}
             className="flex flex-col items-center gap-2.5 rounded-[var(--radius-panel)] border border-dashed border-border-strong bg-surface px-5 py-10 text-center"
           >
             <FileText className="h-10 w-10 text-muted" aria-hidden="true" />
             <h2 className="m-0 text-[17px] font-bold text-ink">
-              لا توجد فواتير أو حركات مطابقة حالياً
+              {t('لا توجد فواتير أو حركات مطابقة حالياً')}
             </h2>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               {canCreateSalesOrReceipts(authUser.role) && (
-                <Button variant="primary" onClick={handleOpenNewSale}>+ إنشاء فاتورة بيع</Button>
+                <Button variant="primary" onClick={handleOpenNewSale}>{t('+ إنشاء فاتورة بيع')}</Button>
               )}
-              <Button onClick={() => setUiState('normal')}>العودة للبيانات</Button>
+              <Button onClick={() => setUiState('normal')}>{t('العودة للبيانات')}</Button>
             </div>
           </section>
         )}
@@ -629,18 +640,18 @@ export function DashboardPilotPage() {
         {(uiState === 'normal' || uiState === 'error') && snapshot && (
           <>
             {activeSection === 'dashboard' && (
-              <section id="view-dashboard" aria-label="الرئيسية" className="flex flex-col gap-5">
+              <section id="view-dashboard" aria-label={t('الرئيسية')} className="flex flex-col gap-5">
 
                 <div className="overview-head">
                   <div>
-                    <h1>نظرة عامة</h1>
-                    <p><CalendarDays size={15} />{new Intl.DateTimeFormat('ar-IQ-u-nu-latn', { dateStyle: 'full', timeZone: 'Asia/Baghdad' }).format(new Date())}</p>
+                    <h1>{t('نظرة عامة')}</h1>
+                    <p><CalendarDays size={15} />{new Intl.DateTimeFormat(lang === 'ar' ? 'ar-IQ-u-nu-latn' : 'en-GB', { dateStyle: 'full', timeZone: 'Asia/Baghdad' }).format(new Date())}</p>
                   </div>
                   <div className="print-hide flex items-center gap-2">
                     <Button aria-expanded={quickStartOpen} onClick={() => setQuickStart(!quickStartOpen)}>
-                      <ListChecks size={17}/> بداية سريعة
+                      <ListChecks size={17}/> {t('بداية سريعة')}
                     </Button>
-                    <Button size="icon" aria-label="تحديث البيانات" title="تحديث البيانات" disabled={refreshing} onClick={() => void loadWorkspace(authUser)}>
+                    <Button size="icon" aria-label={t('تحديث البيانات')} title={t('تحديث البيانات')} disabled={refreshing} onClick={() => void loadWorkspace(authUser)}>
                       <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''}/>
                     </Button>
                   </div>
@@ -648,7 +659,7 @@ export function DashboardPilotPage() {
 
                 {quickStartOpen && (
                   <QuickStart
-                    title={settingUp ? 'جهّز نشاطك التجاري:' : 'بداية العمل السريعة:'}
+                    title={settingUp ? t('جهّز نشاطك التجاري:') : t('بداية العمل السريعة:')}
                     steps={settingUp ? setupSteps : tourSteps}
                     onDismiss={() => setQuickStart(false)}
                   />
@@ -675,14 +686,14 @@ export function DashboardPilotPage() {
               <div className="flex flex-col gap-5">
                 <div
                   role="tablist"
-                  aria-label="أقسام المبيعات والعملاء"
+                  aria-label={t('أقسام المبيعات والعملاء')}
                   className="print-hide flex flex-wrap gap-2 border-b border-border pb-3"
                 >
                   {(
                     [
-                      { id: 'new-sale', label: '+ فاتورة بيع جديدة' },
-                      { id: 'invoices', label: 'سجل فواتير البيع' },
-                      { id: 'customers', label: 'ذمم العملاء والتحصيل' },
+                      { id: 'new-sale', label: t('+ فاتورة بيع جديدة') },
+                      { id: 'invoices', label: t('سجل فواتير البيع') },
+                      { id: 'customers', label: t('ذمم العملاء والتحصيل') },
                     ] as const
                   ).filter((tab) => getSalesTabIds(authUser.role).includes(tab.id)).map((tab) => (
                     <button
@@ -729,7 +740,7 @@ export function DashboardPilotPage() {
                       try {
                         await apiReturnSale(invoiceId, idempotencyKey);
                         void loadWorkspace(authUser);
-                        showToast('تم تسجيل مرتجع البيع وإرجاع الكميات للمخزن في قاعدة البيانات.');
+                        showToast(t('تم تسجيل مرتجع البيع وإرجاع الكميات للمخزن في قاعدة البيانات.'));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -754,7 +765,7 @@ export function DashboardPilotPage() {
                           usdCreditLimit: parseNormalizedNumber(params.usdLimitRaw) || 0,
                         }, params.idempotencyKey);
                         void loadWorkspace(authUser);
-                        showToast(`تمت إضافة العميل «${created.name}» بنجاح.`);
+                        showToast(t('تمت إضافة العميل «{0}» بنجاح.', created.name));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -770,7 +781,7 @@ export function DashboardPilotPage() {
                           usdCreditLimit: parseNormalizedNumber(params.usdLimitRaw) || 0,
                         });
                         void loadWorkspace(authUser);
-                        showToast(`تم تحديث بيانات العميل «${updated.name}» بنجاح.`);
+                        showToast(t('تم تحديث بيانات العميل «{0}» بنجاح.', updated.name));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -781,7 +792,7 @@ export function DashboardPilotPage() {
                       try {
                         await apiArchiveCustomer(customerId);
                         void loadWorkspace(authUser);
-                        showToast('تمت أرشفة العميل مع الاحتفاظ بسجلاته التاريخية.');
+                        showToast(t('تمت أرشفة العميل مع الاحتفاظ بسجلاته التاريخية.'));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -796,7 +807,7 @@ export function DashboardPilotPage() {
             {saleBuilderOpened && canCreateSalesOrReceipts(authUser.role) && (
               <div hidden={!saleBuilderActive}>
                 {missingForSale.length > 0 ? (
-                  <MissingRecords title="لا يمكن إصدار فاتورة بيع بعد" missing={missingForSale} />
+                  <MissingRecords title={t('لا يمكن إصدار فاتورة بيع بعد')} missing={missingForSale} />
                 ) : (
                   <SalesInvoiceBuilder
                     catalog={products}
@@ -817,13 +828,13 @@ export function DashboardPilotPage() {
               <div className="flex flex-col gap-5">
                 <div
                   role="tablist"
-                  aria-label="أقسام المشتريات والموردين"
+                  aria-label={t('أقسام المشتريات والموردين')}
                   className="print-hide flex flex-wrap gap-2 border-b border-border pb-3"
                 >
                   {(
                     [
-                      { id: 'new-purchase', label: '+ فاتورة شراء جديدة' },
-                      { id: 'invoices', label: 'فواتير الشراء والموردون' },
+                      { id: 'new-purchase', label: t('+ فاتورة شراء جديدة') },
+                      { id: 'invoices', label: t('فواتير الشراء والموردون') },
                     ] as const
                   ).filter(tab => tab.id !== 'new-purchase' || canManagePurchases(authUser.role)).map((tab) => (
                     <button
@@ -863,10 +874,10 @@ export function DashboardPilotPage() {
                         void loadWorkspace(authUser);
                         showToast(
                           action === 'void'
-                            ? 'تم إلغاء فاتورة الشراء وعكس الكميات ومتوسط التكلفة.'
+                            ? t('تم إلغاء فاتورة الشراء وعكس الكميات ومتوسط التكلفة.')
                             : returnedLines?.length
-                              ? 'تم إصدار الإشعار الدائن وخصم الكميات المرتجعة من المخزن.'
-                              : 'تم إصدار الإشعار الدائن دون خصم أي كمية من المخزن.',
+                              ? t('تم إصدار الإشعار الدائن وخصم الكميات المرتجعة من المخزن.')
+                              : t('تم إصدار الإشعار الدائن دون خصم أي كمية من المخزن.'),
                         );
                         return true;
                       } catch (err) {
@@ -883,7 +894,7 @@ export function DashboardPilotPage() {
                           idempotencyKey: params.idempotencyKey,
                         });
                         void loadWorkspace(authUser);
-                        showToast('تم ترحيل سند الصرف للمورد بنجاح.');
+                        showToast(t('تم ترحيل سند الصرف للمورد بنجاح.'));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -894,7 +905,7 @@ export function DashboardPilotPage() {
                       try {
                         const created = await apiCreateSupplier(params, params.idempotencyKey);
                         void loadWorkspace(authUser);
-                        showToast(`تمت إضافة المورد «${created.name}» بنجاح.`);
+                        showToast(t('تمت إضافة المورد «{0}» بنجاح.', created.name));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -908,7 +919,7 @@ export function DashboardPilotPage() {
                           contact: params.contact,
                         });
                         void loadWorkspace(authUser);
-                        showToast(`تم تحديث بيانات المورد «${updated.name}» بنجاح.`);
+                        showToast(t('تم تحديث بيانات المورد «{0}» بنجاح.', updated.name));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -919,7 +930,7 @@ export function DashboardPilotPage() {
                       try {
                         await apiArchiveSupplier(supplierId);
                         void loadWorkspace(authUser);
-                        showToast('تمت أرشفة المورد مع الاحتفاظ بسجلاته التاريخية.');
+                        showToast(t('تمت أرشفة المورد مع الاحتفاظ بسجلاته التاريخية.'));
                         return true;
                       } catch (err) {
                         showToast(formatApiError(err));
@@ -934,7 +945,7 @@ export function DashboardPilotPage() {
             {purchaseBuilderOpened && canViewPurchasesHub(authUser.role) && (
               <div hidden={!purchaseBuilderActive}>
                 {missingForPurchase.length > 0 ? (
-                  <MissingRecords title="لا يمكن تسجيل فاتورة شراء بعد" missing={missingForPurchase} />
+                  <MissingRecords title={t('لا يمكن تسجيل فاتورة شراء بعد')} missing={missingForPurchase} />
                 ) : (
                   <PurchaseInvoiceBuilder
                     catalog={products}
@@ -960,7 +971,7 @@ export function DashboardPilotPage() {
                   try {
                     const created = await apiCreateWarehouse(params);
                     void loadWorkspace(authUser);
-                    showToast(`تمت إضافة المخزن «${created.name}» بنجاح.`);
+                    showToast(t('تمت إضافة المخزن «{0}» بنجاح.', created.name));
                     return true;
                   } catch (err) {
                     showToast(formatApiError(err));
@@ -978,7 +989,7 @@ export function DashboardPilotPage() {
                       usdPrice: parseNormalizedNumber(params.usdPriceRaw) || 0,
                     }, params.idempotencyKey);
                     void loadWorkspace(authUser);
-                    showToast(`تمت إضافة الصنف «${params.name}» بنجاح.`);
+                    showToast(t('تمت إضافة الصنف «{0}» بنجاح.', params.name));
                     return true;
                   } catch (err) {
                     showToast(formatApiError(err));
@@ -998,7 +1009,7 @@ export function DashboardPilotPage() {
                       rowVersion: params.rowVersion,
                     });
                     void loadWorkspace(authUser);
-                    showToast(`تم تحديث الصنف «${params.name}» بنجاح.`);
+                    showToast(t('تم تحديث الصنف «{0}» بنجاح.', params.name));
                     return true;
                   } catch (err) {
                     showToast(formatApiError(err));
@@ -1009,7 +1020,7 @@ export function DashboardPilotPage() {
                   try {
                     await apiArchiveProduct(productId);
                     void loadWorkspace(authUser);
-                    showToast('تمت أرشفة الصنف مع الاحتفاظ بتاريخ الحركات والفواتير.');
+                    showToast(t('تمت أرشفة الصنف مع الاحتفاظ بتاريخ الحركات والفواتير.'));
                     return true;
                   } catch (err) {
                     showToast(formatApiError(err));
@@ -1027,7 +1038,7 @@ export function DashboardPilotPage() {
                       idempotencyKey: params.idempotencyKey,
                     });
                     void loadWorkspace(authUser);
-                    showToast(`تم تحويل ${qty} وحدة بين المخازن بنجاح.`);
+                    showToast(t('تم تحويل {0} وحدة بين المخازن بنجاح.', qty));
                     return true;
                   } catch (err) {
                     showToast(formatApiError(err));
@@ -1050,7 +1061,7 @@ export function DashboardPilotPage() {
                     await apiApproveStocktake(pendingStocktake.current.sessionId, idempotencyKey);
                     pendingStocktake.current = null;
                     void loadWorkspace(authUser);
-                    showToast('تم اعتماد فروقات الجرد وتحديث الأرصدة الدفترية بنجاح.');
+                    showToast(t('تم اعتماد فروقات الجرد وتحديث الأرصدة الدفترية بنجاح.'));
                     return true;
                   } catch (err) {
                     if (err instanceof ApiError && err.status === 409) {
@@ -1101,7 +1112,7 @@ export function DashboardPilotPage() {
             });
             void loadWorkspace(authUser);
             showToast(
-              `تم ترحيل سند القبض بمبلغ ${formatMoney(amt, params.currency)} وتحديث رصيد العميل.`,
+              t('تم ترحيل سند القبض بمبلغ {0} وتحديث رصيد العميل.', formatMoney(amt, params.currency)),
             );
             return true;
           } catch (err) {

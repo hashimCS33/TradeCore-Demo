@@ -16,6 +16,7 @@ import type {
   Warehouse,
   WarehouseId,
 } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 interface BuilderLine {
   uid: string;
@@ -168,7 +169,7 @@ export function SalesInvoiceBuilder({
   const handleBarcodeScan = () => {
     const prod = lookupBarcode(catalog, barcodeInput);
     if (!prod) {
-      setBarcodeError(`الباركود (${barcodeInput.trim() || 'فارغ'}) غير مسجل في دليل أصناف الشركة.`);
+      setBarcodeError(t('الباركود ({0}) غير مسجل في دليل أصناف الشركة.', barcodeInput.trim() || t('فارغ')));
       return;
     }
     setBarcodeError('');
@@ -235,22 +236,22 @@ export function SalesInvoiceBuilder({
   return (
     <section
       id="salesInvoiceBuilder"
-      aria-label="إنشاء فاتورة بيع جديدة"
+      aria-label={t('إنشاء فاتورة بيع جديدة')}
       className="grid invoice-editor"
     >
       {/* Left / Primary 70% Canvas: Customer, Warehouse, Barcode & Product Lines */}
       <Card>
         <CardHeader>
           <div>
-            <CardTitle className="text-[17px]">فاتورة بيع جديدة</CardTitle>
+            <CardTitle className="text-[17px]">{t('فاتورة بيع جديدة')}</CardTitle>
             <div className="mt-0.5 text-[12px] text-muted">
-              اختر العميل والمخزن، ثم أضف الأصناف بالاسم أو الباركود.
+              {t('اختر العميل والمخزن، ثم أضف الأصناف بالاسم أو الباركود.')}
             </div>
           </div>
           <div
             className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-border-strong"
             role="group"
-            aria-label="عملة الفاتورة"
+            aria-label={t('عملة الفاتورة')}
           >
             <button
               type="button"
@@ -266,7 +267,7 @@ export function SalesInvoiceBuilder({
                   : 'bg-surface text-muted hover:text-ink'
               }`}
             >
-              دينار عراقي (د.ع)
+              {t('دينار عراقي (د.ع)')}
             </button>
             <button
               type="button"
@@ -282,7 +283,7 @@ export function SalesInvoiceBuilder({
                   : 'bg-surface text-muted hover:text-ink'
               }`}
             >
-              دولار أمريكي ($)
+              {t('دولار أمريكي ($)')}
             </button>
           </div>
         </CardHeader>
@@ -291,7 +292,7 @@ export function SalesInvoiceBuilder({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <label htmlFor="invCustomer" className="text-[12.5px] font-semibold text-ink-2">
-                العميل / التاجر
+                {t('العميل / التاجر')}
               </label>
               <select
                 id="invCustomer"
@@ -312,7 +313,7 @@ export function SalesInvoiceBuilder({
 
             <div className="flex flex-col gap-1">
               <label htmlFor="invWh" className="text-[12.5px] font-semibold text-ink-2">
-                المخزن المجهز
+                {t('المخزن المجهز')}
               </label>
               <select
                 id="invWh"
@@ -331,7 +332,7 @@ export function SalesInvoiceBuilder({
 
           <div className="flex flex-col gap-1">
             <label htmlFor="invBarcodeInput" className="text-[12.5px] font-semibold text-ink-2">
-              مسح الباركود السريع
+              {t('مسح الباركود السريع')}
             </label>
             <div className="flex gap-2">
               <Input
@@ -345,12 +346,12 @@ export function SalesInvoiceBuilder({
                     handleBarcodeScan();
                   }
                 }}
-                placeholder="امسح الباركود أو اكتبه ثم اضغط Enter"
+                placeholder={t('امسح الباركود أو اكتبه ثم اضغط Enter')}
                 aria-invalid={Boolean(barcodeError)}
                 aria-describedby={barcodeError ? 'invBarcodeErr' : undefined}
               />
               <Button type="button" onClick={handleBarcodeScan}>
-                إضافة
+                {t('إضافة')}
               </Button>
             </div>
             {barcodeError && (
@@ -363,14 +364,14 @@ export function SalesInvoiceBuilder({
           {needsExchangeRate && (
             <div className="flex flex-col gap-1 rounded-[var(--radius-control)] border border-warn/40 bg-warn-soft/40 p-3">
               <label htmlFor="invExchangeRate" className="text-[12.5px] font-semibold text-ink-2">
-                سعر الصرف للفاتورة (د.ع مقابل 1 دولار — حتى 4 منازل عشرية)
+                {t('سعر الصرف للفاتورة (د.ع مقابل 1 دولار — حتى 4 منازل عشرية)')}
               </label>
               <Input
                 id="invExchangeRate"
                 dir="ltr"
                 type="text"
                 inputMode="decimal"
-                placeholder="مثال: 1480 أو ١٤٨٠"
+                placeholder={t('مثال: 1480 أو ١٤٨٠')}
                 value={exchangeRateRaw}
                 onChange={(e) => setExchangeRateRaw(e.target.value)}
                 aria-invalid={showExchangeRateErr}
@@ -385,7 +386,7 @@ export function SalesInvoiceBuilder({
           )}
 
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[13px] font-bold text-ink">أصناف الفاتورة ({lines.length})</span>
+            <span className="text-[13px] font-bold text-ink">{t('أصناف الفاتورة (')}{lines.length})</span>
             <Button
               id="addInvLineBtn"
               size="sm"
@@ -395,7 +396,7 @@ export function SalesInvoiceBuilder({
                 setLines((prev) => [...prev, { uid: nextUid(), productId: p.id, qty: '1' }]);
               }}
             >
-              + إضافة سطر صنف
+              {t('+ إضافة سطر صنف')}
             </Button>
           </div>
 
@@ -412,7 +413,7 @@ export function SalesInvoiceBuilder({
                 >
                   <div className="flex flex-col gap-1">
                     <select
-                      aria-label={`اختيار الصنف ${idx + 1}`}
+                      aria-label={t('اختيار الصنف {0}', idx + 1)}
                       value={line.productId}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -426,17 +427,17 @@ export function SalesInvoiceBuilder({
                     >
                       {catalog.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name} — متاح: {getProductStock(p, warehouseId)}
+                          {p.name} {t('— متاح:')} {getProductStock(p, warehouseId)}
                         </option>
                       ))}
                     </select>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
                       <span>
-                        السعر: <strong className="num text-ink">{formatMoney(unitPrice, currency)}</strong>
+                        {t('السعر:')} <strong className="num text-ink">{formatMoney(unitPrice, currency)}</strong>
                       </span>
                       <span>·</span>
                       <span>
-                        المتاح بالمخزن:{' '}
+                        {t('المتاح بالمخزن:')}{' '}
                         <strong className={`num ${stock <= 0 ? 'text-danger' : 'text-ok'}`}>
                           {stock}
                         </strong>
@@ -449,14 +450,14 @@ export function SalesInvoiceBuilder({
                       htmlFor={`saleQty-${line.uid}`}
                       className="text-[11px] font-semibold text-muted sm:sr-only"
                     >
-                      الكمية
+                      {t('الكمية')}
                     </label>
                     <Input
                       id={`saleQty-${line.uid}`}
                       dir="ltr"
                       type="text"
                       inputMode="numeric"
-                      aria-label={`كمية الصنف ${idx + 1}`}
+                      aria-label={t('كمية الصنف {0}', idx + 1)}
                       value={line.qty}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -470,7 +471,7 @@ export function SalesInvoiceBuilder({
                     />
                   </div>
 
-                  <div className="num text-left text-[13px] font-bold text-ink">
+                  <div className="num to-end text-[13px] font-bold text-ink">
                     {formatMoney(sub, currency)}
                   </div>
 
@@ -478,7 +479,7 @@ export function SalesInvoiceBuilder({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    aria-label="حذف السطر"
+                    aria-label={t('حذف السطر')}
                     disabled={lines.length <= 1}
                     onClick={() =>
                       setLines((prev) =>
@@ -509,11 +510,11 @@ export function SalesInvoiceBuilder({
       <div className="flex flex-col gap-4">
         <Card className="sticky top-[74px]">
           <CardHeader>
-            <CardTitle className="text-[16px]">ملخص الفاتورة والتحصيل</CardTitle>
+            <CardTitle className="text-[16px]">{t('ملخص الفاتورة والتحصيل')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3.5">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="text-muted">إجمالي الفاتورة</span>
+              <span className="text-muted">{t('إجمالي الفاتورة')}</span>
               <strong id="invTotalDisplay" className="num text-[17px] font-extrabold text-ink">
                 {formatMoney(evaluation.total, currency)}
               </strong>
@@ -521,7 +522,7 @@ export function SalesInvoiceBuilder({
 
             <div className="flex flex-col gap-1">
               <label htmlFor="invPaid" className="text-[12.5px] font-semibold text-ink-2">
-                المبلغ المدفوع مقدماً ({currency === 'USD' ? '$' : 'د.ع'})
+                {t('المبلغ المدفوع مقدماً (')}{currency === 'USD' ? '$' : t('د.ع')})
               </label>
               <Input
                 id="invPaid"
@@ -544,7 +545,7 @@ export function SalesInvoiceBuilder({
             </div>
 
             <div className="flex items-center justify-between rounded-[var(--radius-control)] bg-surface-sub px-3 py-2 text-[13px]">
-              <span className="text-muted">المتبقي بالذمة</span>
+              <span className="text-muted">{t('المتبقي بالذمة')}</span>
               <strong id="invRemainingDisplay" className="num font-bold text-warn">
                 {formatMoney(evaluation.remaining, currency)}
               </strong>
@@ -553,7 +554,7 @@ export function SalesInvoiceBuilder({
             {/* Customer Credit Limit Bar */}
             <div className="flex flex-col gap-1.5 rounded-[var(--radius-control)] border border-border bg-surface-sub p-3 text-[12px]">
               <div className="flex items-center justify-between">
-                <span className="text-muted">الذمة المتوقعة</span>
+                <span className="text-muted">{t('الذمة المتوقعة')}</span>
                 <span className="num font-bold text-ink">
                   {formatMoney(evaluation.projectedBalance, currency)} /{' '}
                   {formatMoney(evaluation.creditLimit, currency)}
@@ -570,7 +571,7 @@ export function SalesInvoiceBuilder({
               {evaluation.overLimit && (
                 <div className="mt-1 flex flex-col gap-1.5">
                   <span className="font-semibold text-danger">
-                    تنبيه: الفاتورة تتجاوز سقف الائتمان المسموح للعميل.
+                    {t('تنبيه: الفاتورة تتجاوز سقف الائتمان المسموح للعميل.')}
                   </span>
                   {canApproveCreditOverride(userRole) && (
                     <label className="flex cursor-pointer items-center gap-2 font-semibold text-ink">
@@ -581,7 +582,7 @@ export function SalesInvoiceBuilder({
                         onChange={(e) => setOverrideApproved(e.target.checked)}
                         className="h-4 w-4 accent-[var(--color-primary)]"
                       />
-                      <span>اعتماد المالك لتجاوز سقف الائتمان</span>
+                      <span>{t('اعتماد المالك لتجاوز سقف الائتمان')}</span>
                     </label>
                   )}
                 </div>
@@ -600,11 +601,11 @@ export function SalesInvoiceBuilder({
               onClick={() => void handleSubmit()}
               className="w-full py-2.5 text-[14px]"
             >
-              {submitting ? 'جارٍ الترحيل...' : 'ترحيل الفاتورة'}
+              {submitting ? t('جارٍ الترحيل...') : t('ترحيل الفاتورة')}
             </Button>
 
             <p className="m-0 text-center text-[11px] text-muted">
-              حماية فورية ضد الإرسال المكرر والرصيد السالب
+              {t('حماية فورية ضد الإرسال المكرر والرصيد السالب')}
             </p>
           </CardContent>
         </Card>

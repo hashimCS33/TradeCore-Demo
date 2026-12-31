@@ -9,9 +9,10 @@ import { AppDialog } from '@/components/ui/dialog';
 import { Brand } from './Brand';
 import {
   canCreateSalesOrReceipts, canManageCatalog, canManagePurchases, canRecordSupplierPayment,
-  canReturnSales, canVoidOrReturnPurchase, getArabicRoleLabel, getSalesTabIds, getVisibleHubs,
+  canReturnSales, canVoidOrReturnPurchase, getRoleLabel, getSalesTabIds, getVisibleHubs,
 } from '@/lib/rbac';
 import type { NavSectionId } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 const hubs = [
   { id: 'dashboard', label: 'الرئيسية', short: 'الرئيسية', key: 'F1', icon: LayoutDashboard },
@@ -51,10 +52,10 @@ export function AppShell({
   const [compact, setCompact] = React.useState(false);
   const menuRef = React.useRef<HTMLButtonElement>(null);
   const main = React.useRef<HTMLElement>(null);
-  const role = getArabicRoleLabel(userRole);
+  const role = getRoleLabel(userRole);
   const visible = hubs.filter(h => getVisibleHubs(userRole).includes(h.id));
   const canSell = canCreateSalesOrReceipts(userRole);
-  const title = visible.find(h => h.id === activeSection)?.label;
+  const current = visible.find(h => h.id === activeSection);
   const initials = userName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join(' ');
   const openSearch = () => { setQuery(''); setPanel('search'); };
 
@@ -79,21 +80,21 @@ export function AppShell({
 
   const shortcuts = [
     ...(getSalesTabIds(userRole).includes('customers') && visible.some(h => h.id === 'sales')
-      ? [{ label: 'حسابات العملاء', icon: Users, run: onOpenCustomers }] : []),
+      ? [{ label: t('حسابات العملاء'), icon: Users, run: onOpenCustomers }] : []),
     ...(visible.some(h => h.id === 'purchases')
-      ? [{ label: 'أرصدة الموردين', icon: Banknote, run: () => go('purchases', 'suppliers-list', onOpenSuppliers) }] : []),
-    { label: 'الجرد المخزني', icon: ClipboardCheck, run: () => go('inventory', 'stocktake-sheet') },
+      ? [{ label: t('أرصدة الموردين'), icon: Banknote, run: () => go('purchases', 'suppliers-list', onOpenSuppliers) }] : []),
+    { label: t('الجرد المخزني'), icon: ClipboardCheck, run: () => go('inventory', 'stocktake-sheet') },
   ];
   const commands = [
-    ...visible.map(h => ({label: h.label, icon: h.icon, run: () => go(h.id)})),
+    ...visible.map(h => ({label: t(h.label), icon: h.icon, run: () => go(h.id)})),
     ...(canSell ? [
-      {label: 'فاتورة بيع جديدة', icon: FileText, run: onOpenSales},
-      {label: 'تسجيل سند قبض', icon: Receipt, run: onOpenReceipt},
+      {label: t('فاتورة بيع جديدة'), icon: FileText, run: onOpenSales},
+      {label: t('تسجيل سند قبض'), icon: Receipt, run: onOpenReceipt},
     ] : []),
-    ...(canManagePurchases(userRole) ? [{label: 'فاتورة شراء جديدة', icon: ShoppingBag, run: onOpenPurchase}] : []),
+    ...(canManagePurchases(userRole) ? [{label: t('فاتورة شراء جديدة'), icon: ShoppingBag, run: onOpenPurchase}] : []),
     ...shortcuts,
-    {label: 'إعدادات الحساب والصلاحيات', icon: Settings2, run: () => setPanel('settings')},
-  ].filter(item => item.label.includes(query.trim()));
+    {label: t('إعدادات الحساب والصلاحيات'), icon: Settings2, run: () => setPanel('settings')},
+  ].filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase()));
   const runAction = (run: () => void) => {
     setPanel(null);
     requestAnimationFrame(run);
@@ -128,15 +129,15 @@ export function AppShell({
   });
 
   const renderNavigation = (mobile: boolean) => (
-    <nav className="rail-nav" aria-label={mobile ? 'قائمة الجوال' : 'الأقسام الرئيسية'}>
-      <h2>مساحة العمل</h2>
+    <nav className="rail-nav" aria-label={mobile ? t('قائمة الجوال') : t('الأقسام الرئيسية')}>
+      <h2>{t('مساحة العمل')}</h2>
       {visible.map(({id, icon: Icon, label, key}) => (
         <button key={id} type="button" data-view={mobile ? undefined : id} data-view-mobile={mobile ? id : undefined}
           aria-current={activeSection === id ? 'page' : undefined} aria-keyshortcuts={key} onClick={() => go(id)}>
-          <Icon size={19} />{label}<kbd>{key}</kbd>
+          <Icon size={19} />{t(label)}<kbd>{key}</kbd>
         </button>
       ))}
-      <h2>وصول سريع</h2>
+      <h2>{t('وصول سريع')}</h2>
       {shortcuts.map(({label, icon: Icon, run}) => (
         <button key={label} type="button" onClick={() => runAction(run)}><Icon size={18}/>{label}</button>
       ))}
@@ -145,56 +146,56 @@ export function AppShell({
 
   return (
     <div className="workspace" data-compact={compact}>
-      <a href="#main-content" className="skip-link">تخطي إلى المحتوى الرئيسي</a>
+      <a href="#main-content" className="skip-link">{t('تخطي إلى المحتوى الرئيسي')}</a>
       <aside id="appSidebar" className="print-hide">
         <Brand />
         {renderNavigation(false)}
         <div className="rail-bottom">
           <div className="rail-art" aria-hidden="true" />
-          <button type="button" onClick={() => setPanel('settings')}><Settings2 size={19}/>الإعدادات والصلاحيات</button>
-          <button type="button" id="logoutBtn" onClick={onLogout}><LogOut size={18}/>تسجيل الخروج</button>
+          <button type="button" onClick={() => setPanel('settings')}><Settings2 size={19}/>{t('الإعدادات والصلاحيات')}</button>
+          <button type="button" id="logoutBtn" onClick={onLogout}><LogOut size={18}/>{t('تسجيل الخروج')}</button>
         </div>
       </aside>
       <header id="appTopbar" className="print-hide">
-        <button id="openSidebarBtn" ref={menuRef} type="button" aria-label="القائمة" aria-expanded={panel === 'menu'}
+        <button id="openSidebarBtn" ref={menuRef} type="button" aria-label={t('القائمة')} aria-expanded={panel === 'menu'}
           aria-controls={panel === 'menu' ? 'mobileMenuPanel' : undefined} className="tool menu-button" onClick={() => setPanel('menu')}><Menu/></button>
-        <div className="crumbs"><Warehouse size={18}/><bdi>{activeWarehouseName}</bdi><ChevronLeft size={14}/><strong id="crumbTitle">{title}</strong></div>
-        <button type="button" className="jump" aria-label="بحث سريع Ctrl K للانتقال إلى قسم أو إجراء" aria-keyshortcuts="Control+k Meta+k" onClick={openSearch}>
-          <Search size={17}/><span>بحث سريع</span><kbd dir="ltr">Ctrl K</kbd>
+        <div className="crumbs"><Warehouse size={18}/><bdi>{activeWarehouseName}</bdi><ChevronLeft size={14}/><strong id="crumbTitle">{current && t(current.label)}</strong></div>
+        <button type="button" className="jump" aria-label={t('بحث سريع Ctrl K للانتقال إلى قسم أو إجراء')} aria-keyshortcuts="Control+k Meta+k" onClick={openSearch}>
+          <Search size={17}/><span>{t('بحث سريع')}</span><kbd dir="ltr">Ctrl K</kbd>
         </button>
         <div className="app-tools">
           {canSell && <>
-            <Button ref={receiptTriggerRef} id="openReceiptBtn" onClick={onOpenReceipt} aria-label="سند قبض"><Receipt size={17}/><span>سند قبض</span></Button>
-            <Button ref={salesTriggerRef} id="openSalesBtn" variant="primary" onClick={onOpenSales}><Plus size={17}/> فاتورة بيع</Button>
+            <Button ref={receiptTriggerRef} id="openReceiptBtn" onClick={onOpenReceipt} aria-label={t('سند قبض')}><Receipt size={17}/><span>{t('سند قبض')}</span></Button>
+            <Button ref={salesTriggerRef} id="openSalesBtn" variant="primary" onClick={onOpenSales}><Plus size={17}/> {t('فاتورة بيع')}</Button>
           </>}
           <button id="themeToggle" className="tool" type="button" aria-pressed={isDark} onClick={onToggleTheme}
-            aria-label={isDark ? 'الوضع الفاتح' : 'الوضع الداكن'} title={isDark ? 'الوضع الفاتح' : 'الوضع الداكن'}>
+            aria-label={isDark ? t('الوضع الفاتح') : t('الوضع الداكن')} title={isDark ? t('الوضع الفاتح') : t('الوضع الداكن')}>
             {isDark ? <Sun/> : <Moon/>}
           </button>
-          <button className="profile" type="button" onClick={() => setPanel('settings')} title="إعدادات الحساب">
-            <span aria-hidden="true" className="initials">{initials}</span><span><bdi>{userName}</bdi><small>{role}</small></span><span className="sr-only">إعدادات الحساب</span>
+          <button className="profile" type="button" onClick={() => setPanel('settings')} title={t('إعدادات الحساب')}>
+            <span aria-hidden="true" className="initials">{initials}</span><span><bdi>{userName}</bdi><small>{role}</small></span><span className="sr-only">{t('إعدادات الحساب')}</span>
           </button>
         </div>
       </header>
       <main id="main-content" ref={main} tabIndex={-1}>
         {children}
       </main>
-      <nav aria-label="التنقل السريع للجوال" className="dock print-hide">
+      <nav aria-label={t('التنقل السريع للجوال')} className="dock print-hide">
         {visible.map(({id, icon: Icon, short}) => (
           <button key={id} type="button" aria-current={activeSection === id ? 'page' : undefined} onClick={() => go(id)}>
-            <Icon size={20}/>{short}
+            <Icon size={20}/>{t(short)}
           </button>
         ))}
       </nav>
-      <AppDialog open={panel === 'menu'} onOpenChange={() => setPanel(null)} title="القائمة" contentId="mobileMenuPanel" triggerRef={menuRef} mode="sheet">
+      <AppDialog open={panel === 'menu'} onOpenChange={() => setPanel(null)} title={t('القائمة')} contentId="mobileMenuPanel" triggerRef={menuRef} mode="sheet">
         <div className="mobile-brand"><Brand/></div>
         <div><bdi>{userName}</bdi> · {role} · {activeWarehouseName}</div>
         {renderNavigation(true)}
-        <Button onClick={() => setPanel('settings')}><Settings2 size={16}/>الإعدادات والصلاحيات</Button>
-        <Button onClick={onLogout}><LogOut size={16}/>تسجيل الخروج</Button>
+        <Button onClick={() => setPanel('settings')}><Settings2 size={16}/>{t('الإعدادات والصلاحيات')}</Button>
+        <Button onClick={onLogout}><LogOut size={16}/>{t('تسجيل الخروج')}</Button>
       </AppDialog>
-      <AppDialog open={panel === 'search'} onOpenChange={() => setPanel(null)} title="الانتقال السريع" contentId="action-search">
-        <input type="search" aria-label="بحث في الأقسام والإجراءات" placeholder="اكتب اسم القسم أو الإجراء" value={query}
+      <AppDialog open={panel === 'search'} onOpenChange={() => setPanel(null)} title={t('الانتقال السريع')} contentId="action-search">
+        <input type="search" aria-label={t('بحث في الأقسام والإجراءات')} placeholder={t('اكتب اسم القسم أو الإجراء')} value={query}
           onChange={e => setQuery(e.target.value)} onKeyDown={e => {
             if (e.key === 'Enter' && commands[0]) runAction(commands[0].run);
             if (e.key === 'ArrowDown') { e.preventDefault(); document.querySelector<HTMLButtonElement>('.command')?.focus(); }
@@ -206,29 +207,29 @@ export function AppShell({
               if (next instanceof HTMLElement) { e.preventDefault(); next.focus(); }
             }}><Icon size={18}/>{label}<ArrowLeft size={16}/></button>
         ))}
-        {!commands.length && <p role="status">لا توجد نتائج. جرّب اسم قسم آخر.</p>}
+        {!commands.length && <p role="status">{t('لا توجد نتائج. جرّب اسم قسم آخر.')}</p>}
       </AppDialog>
-      <AppDialog open={panel === 'settings'} onOpenChange={() => setPanel(null)} title="إعدادات الحساب" contentId="preferences">
+      <AppDialog open={panel === 'settings'} onOpenChange={() => setPanel(null)} title={t('إعدادات الحساب')} contentId="preferences">
         <div className="account-info"><CircleUserRound/><bdi>{userName}</bdi><bdi dir="ltr">{userEmail}</bdi></div>
-        <h3><ShieldCheck size={18}/>صلاحيات {role}</h3>
+        <h3><ShieldCheck size={18}/>{t('صلاحيات')} {role}</h3>
         <ul className="rights">
           {([
-            [BookOpen, 'عرض التقارير والمخزون', true],
-            [Receipt, 'المبيعات وسندات القبض', canSell],
-            [FileText, 'مرتجعات البيع', canReturnSales(userRole)],
-            [Package, 'إدارة الأصناف والجرد', canManageCatalog(userRole)],
-            [ShoppingBag, 'إنشاء المشتريات', canManagePurchases(userRole)],
-            [Banknote, 'مدفوعات الموردين', canRecordSupplierPayment(userRole)],
-            [ClipboardCheck, 'إلغاء الشراء والمرتجعات', canVoidOrReturnPurchase(userRole)],
+            [BookOpen, t('عرض التقارير والمخزون'), true],
+            [Receipt, t('المبيعات وسندات القبض'), canSell],
+            [FileText, t('مرتجعات البيع'), canReturnSales(userRole)],
+            [Package, t('إدارة الأصناف والجرد'), canManageCatalog(userRole)],
+            [ShoppingBag, t('إنشاء المشتريات'), canManagePurchases(userRole)],
+            [Banknote, t('مدفوعات الموردين'), canRecordSupplierPayment(userRole)],
+            [ClipboardCheck, t('إلغاء الشراء والمرتجعات'), canVoidOrReturnPurchase(userRole)],
           ] as const).map(([Icon, name, enabled]) => {
-            return <li key={name}><Icon size={15}/>{name}<b className={enabled ? 'text-ok' : 'text-muted'}>{enabled ? 'متاح' : 'غير متاح'}</b></li>;
+            return <li key={name}><Icon size={15}/>{name}<b className={enabled ? 'text-ok' : 'text-muted'}>{enabled ? t('متاح') : t('غير متاح')}</b></li>;
           })}
         </ul>
-        <h3><Settings2 size={18}/>عرض الجلسة الحالية</h3>
-        <label><input type="checkbox" checked={isDark} onChange={onToggleTheme}/> الوضع الداكن</label>
-        <label><input type="checkbox" checked={compact} onChange={e => setCompact(e.target.checked)}/> صفوف جداول مضغوطة</label>
-        <h3><Keyboard size={18}/>اختصارات لوحة المفاتيح</h3>
-        <p>استخدم <kbd dir="ltr">Ctrl K</kbd> للانتقال السريع، و <kbd>/</kbd> للبحث في الجدول أو مسح الباركود.</p>
+        <h3><Settings2 size={18}/>{t('عرض الجلسة الحالية')}</h3>
+        <label><input type="checkbox" checked={isDark} onChange={onToggleTheme}/> {t('الوضع الداكن')}</label>
+        <label><input type="checkbox" checked={compact} onChange={e => setCompact(e.target.checked)}/> {t('صفوف جداول مضغوطة')}</label>
+        <h3><Keyboard size={18}/>{t('اختصارات لوحة المفاتيح')}</h3>
+        <p>{t('استخدم')} <kbd dir="ltr">Ctrl K</kbd> {t('للانتقال السريع، و')} <kbd>/</kbd> {t('للبحث في الجدول أو مسح الباركود.')}</p>
       </AppDialog>
     </div>
   );

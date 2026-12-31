@@ -6,7 +6,7 @@
 .table-tools h2 { font-size: 16px; font-weight: 800; }
 .table-tools h2 bdi { display: inline-grid; place-items: center; border-radius: 7px; background: var(--color-primary-soft); color: var(--color-primary); min-width: 26px; padding: 1px 6px; font: 600 13px/1.65 var(--font-num); }
 .grid-search { position: relative; min-width: 0; }
-.grid-search svg { position: absolute; right: 12px; color: var(--color-muted); pointer-events: none; }
+.grid-search svg { position: absolute; inset-inline-start: 12px; color: var(--color-muted); pointer-events: none; }
 .grid-search input[type=search] { width: 260px; padding-inline-start: 38px; font-size: 13px; }
 .filter-controls select { min-width: 105px; font-size: 13px; }
 .no-records { flex-direction: column; justify-content: center; text-align: center; min-height: 116px; color: var(--color-muted); }
@@ -14,10 +14,12 @@
 #main-content table:not(.sr-only), .app-dialog table { text-align: start; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 #main-content th, .app-dialog th {
   color: var(--color-muted); background: var(--color-surface-sub); border-block: 1px solid var(--color-border);
-  font-weight: 700; font-size: 12px; padding: 11px 13px; text-align: right;
+  font-weight: 700; font-size: 12px; padding: 11px 13px; text-align: start;
 }
 #main-content td, .app-dialog td { padding: 12px 13px; }
-#main-content .text-left, .app-dialog .text-left { text-align: left; }
+/* Amounts sit at the end of the line. Number cells are themselves left-to-right, so `end` would not follow the page. */
+#main-content .to-end, .app-dialog .to-end { text-align: left; }
+html[dir=ltr] :is(#main-content, .app-dialog) .to-end { text-align: right; }
 #main-content tbody tr { transition: background-color .12s; }
 #main-content tbody tr:is(:hover,:focus-within) { background: color-mix(in srgb, var(--color-primary-soft) 50%,var(--color-surface)); }
 #main-content .num, .app-dialog .num { font-variant-numeric: tabular-nums; }
@@ -27,13 +29,14 @@
 #main-content td [data-print-inv], #main-content td [data-stmt-cust] { color: var(--color-primary); background: var(--color-primary-soft); border: none; }
 #main-content td button:hover { border-color: var(--color-primary); color: var(--color-primary); }
 #main-content td :is([data-archive-cust],[data-archive-sup],[data-archive-prod]):hover { color: var(--color-danger); border-color: currentColor; background: var(--color-danger-soft); }
-#main-content td[data-label=إجراء] > div { flex-wrap: nowrap; }
+#main-content td[data-col=action] > div { flex-wrap: nowrap; }
 #inventoryTableBody td, #purchaseTableBody td { padding-inline: 10px; }
-#inventoryTableBody td[data-label=الباركود] { color: var(--color-muted); }
-#inventoryTableBody td[data-label=اسم\ الصنف], #salesTableBody td:nth-child(2), #purchaseTableBody td:nth-child(2) { white-space: normal; min-width: 105px; }
-#inventoryTableBody td[data-label=سعر\ البيع] { white-space: nowrap; }
+#inventoryTableBody td[data-col=barcode] { color: var(--color-muted); }
+#inventoryTableBody td[data-col=name], #salesTableBody td:nth-child(2), #purchaseTableBody td:nth-child(2) { white-space: normal; min-width: 105px; }
+#inventoryTableBody td[data-col=price] { white-space: nowrap; }
 #customersTableBody td:nth-child(6) { text-align: left; }
-#purchaseTableBody td:first-child > span + span, #salesTableBody td:first-child > span + span { display: table; margin: 3px 0 0 auto; }
+html[dir=ltr] #customersTableBody td:nth-child(6) { text-align: right; }
+#purchaseTableBody td:first-child > span + span, #salesTableBody td:first-child > span + span { display: table; margin-block: 3px 0; margin-inline: 0 auto; }
 #stocktake-sheet, #suppliers-list { scroll-margin: 90px; }
 #stocktake-sheet > div:nth-child(2) { padding: 0 0 18px; }
 #stocktake-sheet > div:nth-child(2) > :not([role=region]) { margin-inline: 16px; }
@@ -46,8 +49,11 @@
   .workspace[data-compact=true] #main-content td button { min-height: 28px; padding: 2px 8px; }
   #main-content article:has(.table-tools) :is(th,td):first-child { position: sticky; right: 0; background: var(--color-surface); box-shadow: -1px 0 var(--color-border); }
   #main-content article:has(.table-tools) th:first-child { background: var(--color-surface-sub); }
-  #main-content td[data-label=إجراء] { position: sticky; left: 0; background: var(--color-surface); box-shadow: 1px 0 var(--color-border); }
+  #main-content td[data-col=action] { position: sticky; left: 0; background: var(--color-surface); box-shadow: 1px 0 var(--color-border); }
   #main-content article:has(.table-tools) th:last-child { position: sticky; left: 0; }
+  html[dir=ltr] #main-content article:has(.table-tools) :is(th,td):first-child { right: auto; left: 0; box-shadow: 1px 0 var(--color-border); }
+  html[dir=ltr] #main-content td[data-col=action] { left: auto; right: 0; box-shadow: -1px 0 var(--color-border); }
+  html[dir=ltr] #main-content article:has(.table-tools) th:last-child { left: auto; right: 0; }
 }
 #main-content .invoice-editor { grid-template-columns: minmax(0,1fr) 328px; gap: 16px; }
 .invoice-editor > article { align-self: start; }
@@ -111,12 +117,13 @@ tr:nth-child(3) .age-track i { background: var(--color-danger); }
   #main-content tr:has(td[data-label]) { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; padding: 14px; border-top: 1px solid var(--color-border); border-bottom: none; }
   #main-content tr td[data-label] { text-align: right; padding: 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; direction: rtl; }
   #main-content td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--color-muted); font: 600 11.5px/1.5 var(--font-body); }
-  #main-content td[data-label=إجراء], #main-content .ledger td:nth-child(2), #main-content #inventoryTableBody td:nth-child(3) { grid-column: 1 / -1; }
-  #main-content td[data-label=إجراء]::before { content: none; }
-  #main-content td[data-label=إجراء] > div { flex-wrap: wrap; }
-  #main-content td[data-label=إجراء] button { flex: 1; min-height: 40px; }
+  #main-content td[data-col=action], #main-content .ledger td:nth-child(2), #main-content #inventoryTableBody td:nth-child(3) { grid-column: 1 / -1; }
+  #main-content td[data-col=action]::before { content: none; }
+  #main-content td[data-col=action] > div { flex-wrap: wrap; }
+  #main-content td[data-col=action] button { flex: 1; min-height: 40px; }
   #main-content td.num[data-label] { direction: ltr; }
-  #main-content .ledger [data-label=المرجع] { grid-column: span 2; }
+  html[dir=ltr] #main-content tr td[data-label] { text-align: left; direction: ltr; }
+  #main-content .ledger [data-col=reference] { grid-column: span 2; }
   #main-content .ledger td:nth-child(2) { grid-row: 2; }
   #main-content .ledger td:last-child { grid-column: 2; grid-row: 1; }
   #main-content .ledger td:first-child { grid-column: 1; }
@@ -154,7 +161,7 @@ tr:nth-child(3) .age-track i { background: var(--color-danger); }
   .print-document-body > * { margin-bottom: 6mm; }
   .print-document-body table { font-size: 10pt; }
   .print-document-body :is(td,th) { padding: 7pt 4pt; }
-  .print-document-body td.text-left { white-space: nowrap; }
+  .print-document-body td.to-end { white-space: nowrap; }
   .print-document-body :is(tr,#printInvTotals,.paper-sign) { break-inside: avoid; }
   #view-reports, #view-reports .report-panels, #view-reports article { display: block; overflow: visible; }
   #view-reports article { margin-block: 5mm; break-inside: avoid; }

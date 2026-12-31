@@ -12,6 +12,7 @@ import {
 import { HeroDashboard } from '@/components/landing/HeroDashboard';
 import { useHomeMotion } from '@/components/landing/useHomeMotion';
 import '@/components/landing/home.css';
+import { t } from '@/lib/i18n';
 
 export interface LandingPageViewProps {
   isDark: boolean;
@@ -40,9 +41,9 @@ const FEATURES = [
     desc: 'ذمم العملاء والموردين',
     points: ['كشف حساب فوري', 'أعمار الذمم', 'سقف ائتمان وسندات قبض'],
   },
-];
+] as const;
 
-const CHECKS = ['دينار ودولار', 'جرد المخزون', 'مخازن متعددة'];
+const CHECKS = ['دينار ودولار', 'جرد المخزون', 'مخازن متعددة'] as const;
 
 export function LandingPageView({
   isDark,
@@ -71,10 +72,10 @@ export function LandingPageView({
       <header className="home-header">
         <div className="home-shell">
           <Brand />
-          <nav aria-label="روابط الصفحة الرئيسية" className="home-nav">
-            <a href="/story">يوم التاجر</a>
-            <a href="#preview" aria-current={activeLink === 'preview' ? 'location' : undefined}>واجهة النظام</a>
-            <a href="#features" aria-current={activeLink === 'features' ? 'location' : undefined}>المميزات</a>
+          <nav aria-label={t('روابط الصفحة الرئيسية')} className="home-nav">
+            <a href="/story">{t('يوم التاجر')}</a>
+            <a href="#preview" aria-current={activeLink === 'preview' ? 'location' : undefined}>{t('واجهة النظام')}</a>
+            <a href="#features" aria-current={activeLink === 'features' ? 'location' : undefined}>{t('المميزات')}</a>
           </nav>
 
           <div className="home-actions">
@@ -84,12 +85,12 @@ export function LandingPageView({
               className="home-btn home-icon-btn"
               aria-pressed={light}
               onClick={onToggleTheme}
-              aria-label={light ? 'تبديل للوضع الداكن' : 'تبديل للوضع الفاتح'}
+              aria-label={light ? t('تبديل للوضع الداكن') : t('تبديل للوضع الفاتح')}
             >
               {light ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
             </button>
-            <button type="button" id="goToLoginBtn" className="home-btn" onClick={onGoToLogin}>تسجيل الدخول</button>
-            <button type="button" id="openDemoModalBtn" className="home-btn home-btn-primary" onClick={onEnterDemo}>جرّب النظام الآن</button>
+            <button type="button" id="goToLoginBtn" className="home-btn" onClick={onGoToLogin}>{t('تسجيل الدخول')}</button>
+            <button type="button" id="openDemoModalBtn" className="home-btn home-btn-primary" onClick={onEnterDemo}>{t('جرّب النظام الآن')}</button>
           </div>
         </div>
       </header>
@@ -99,36 +100,36 @@ export function LandingPageView({
           <div className="home-shell home-hero-grid">
             <div className="home-copy">
               <span className="home-pill">
-                مصمّم لتجّار الجملة في العراق
+                {t('مصمّم لتجّار الجملة في العراق')}
               </span>
               <h1 id="homeTitle" className="home-title">
-                تجارتك ومخزونك وديونك
-                <span>في مكان واحد.</span>
+                {t('تجارتك ومخزونك وديونك')}
+                <span>{t('في مكان واحد.')}</span>
               </h1>
               <p className="home-lede">
-                أصدر فواتير البيع والشراء، تابع حركة البضاعة بين مخازنك، واعرف ما لك وما عليك بدفتر مستقل لكلّ من الدينار والدولار.
+                {t('أصدر فواتير البيع والشراء، تابع حركة البضاعة بين مخازنك، واعرف ما لك وما عليك بدفتر مستقل لكلّ من الدينار والدولار.')}
               </p>
               <div className="home-cta">
                 <button type="button" id="heroStartBtn" className="home-btn home-btn-primary" onClick={onEnterDemo}>
-                  جرّب النظام الآن
+                  {t('جرّب النظام الآن')}
                   <ArrowLeft aria-hidden="true" />
                 </button>
-                <button type="button" id="heroLoginBtn" className="home-btn" onClick={onGoToLogin}>تسجيل الدخول</button>
+                <button type="button" id="heroLoginBtn" className="home-btn" onClick={onGoToLogin}>{t('تسجيل الدخول')}</button>
               </div>
               <ul className="home-checks">
                 {CHECKS.map((item) => (
-                  <li key={item}><Check aria-hidden="true" />{item}</li>
+                  <li key={item}><Check aria-hidden="true" />{t(item)}</li>
                 ))}
               </ul>
             </div>
 
-            <img className="depot" src="/depot.svg" width="690" height="536" alt="شاحنة تحميل أمام مخزن على ضفة دجلة" fetchPriority="high"/>
+            <img className="depot" src="/depot.svg" width="690" height="536" alt={t('شاحنة تحميل أمام مخزن على ضفة دجلة')} fetchPriority="high"/>
           </div>
         </section>
 
         <section id="features" aria-labelledby="featuresTitle" className="home-features home-shell">
           <div className="home-rule">
-            <h2 id="featuresTitle">مميزات النظام</h2>
+            <h2 id="featuresTitle">{t('مميزات النظام')}</h2>
             <i aria-hidden="true" />
           </div>
           <ul className="home-features-list">
@@ -137,13 +138,13 @@ export function LandingPageView({
                 <div className="home-feature-head">
                   <span className="home-feature-icon"><Icon aria-hidden="true" /></span>
                   <div>
-                    <h3>{title}</h3>
-                    <p>{desc}</p>
+                    <h3>{t(title)}</h3>
+                    <p>{t(desc)}</p>
                   </div>
                 </div>
                 <ul>
                   {points.map((point) => (
-                    <li key={point}><Check aria-hidden="true" />{point}</li>
+                    <li key={point}><Check aria-hidden="true" />{t(point)}</li>
                   ))}
                 </ul>
               </li>
@@ -152,11 +153,11 @@ export function LandingPageView({
         </section>
         <section className="home-shell home-tour" aria-labelledby="tourTitle">
           <div className="tour-copy">
-            <h2 id="tourTitle">دفتران للدينار والدولار</h2>
-            <p>راجع المبالغ المستحقة ونسب التسديد لكل عملة على حدة. جرّب استلام بضاعة في مخزنين في جولة «يوم التاجر».</p>
-            <a href="/story" className="home-btn">ابدأ الجولة <ArrowLeft/></a>
+            <h2 id="tourTitle">{t('دفتران للدينار والدولار')}</h2>
+            <p>{t('راجع المبالغ المستحقة ونسب التسديد لكل عملة على حدة. جرّب استلام بضاعة في مخزنين في جولة «يوم التاجر».')}</p>
+            <a href="/story" className="home-btn">{t('ابدأ الجولة')} <ArrowLeft/></a>
           </div>
-            <div id="preview" className="home-stage" role="group" aria-label="معاينة واجهة تريدكور ببيانات تجريبية">
+            <div id="preview" className="home-stage" role="group" aria-label={t('معاينة واجهة تريدكور ببيانات تجريبية')}>
               <div className="home-stage-in">
                 <div id="heroPose">
                   <div id="heroTilt">
@@ -168,7 +169,7 @@ export function LandingPageView({
         </section>
       </main>
 
-      <footer className="home-footer">تريدكور (TradeCore) · تطوير CodeHash — نظام إدارة تجارة الجملة والمخازن</footer>
+      <footer className="home-footer">{t('تريدكور (TradeCore) · تطوير CodeHash — نظام إدارة تجارة الجملة والمخازن')}</footer>
     </div>
   );
 }

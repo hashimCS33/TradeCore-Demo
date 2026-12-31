@@ -15,6 +15,7 @@ import type {
   Warehouse,
   WarehouseId,
 } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 interface BuilderPurchaseLine {
   uid: string;
@@ -148,7 +149,7 @@ export function PurchaseInvoiceBuilder({
   const handleBarcodeScan = () => {
     const prod = lookupBarcode(catalog, barcodeInput);
     if (!prod) {
-      setBarcodeError(`الباركود (${barcodeInput.trim() || 'فارغ'}) غير مسجل في دليل أصناف الشركة.`);
+      setBarcodeError(t('الباركود ({0}) غير مسجل في دليل أصناف الشركة.', barcodeInput.trim() || t('فارغ')));
       return;
     }
     setBarcodeError('');
@@ -239,21 +240,21 @@ export function PurchaseInvoiceBuilder({
   return (
     <section
       id="purchaseInvoiceBuilder"
-      aria-label="إنشاء فاتورة شراء جديدة"
+      aria-label={t('إنشاء فاتورة شراء جديدة')}
       className="grid invoice-editor"
     >
       <Card>
         <CardHeader>
           <div>
-            <CardTitle className="text-[17px]">فاتورة شراء جديدة</CardTitle>
+            <CardTitle className="text-[17px]">{t('فاتورة شراء جديدة')}</CardTitle>
             <div className="mt-0.5 text-[12px] text-muted">
-              يحدّث متوسط التكلفة المرجح والمخزون تلقائياً عند الترحيل
+              {t('يحدّث متوسط التكلفة المرجح والمخزون تلقائياً عند الترحيل')}
             </div>
           </div>
           <div
             className="inline-flex overflow-hidden rounded-[var(--radius-control)] border border-border-strong"
             role="group"
-            aria-label="عملة فاتورة الشراء"
+            aria-label={t('عملة فاتورة الشراء')}
           >
             <button
               type="button"
@@ -265,7 +266,7 @@ export function PurchaseInvoiceBuilder({
                   : 'bg-surface text-muted hover:text-ink'
               }`}
             >
-              دينار عراقي (د.ع)
+              {t('دينار عراقي (د.ع)')}
             </button>
             <button
               type="button"
@@ -277,7 +278,7 @@ export function PurchaseInvoiceBuilder({
                   : 'bg-surface text-muted hover:text-ink'
               }`}
             >
-              دولار أمريكي ($)
+              {t('دولار أمريكي ($)')}
             </button>
           </div>
         </CardHeader>
@@ -286,7 +287,7 @@ export function PurchaseInvoiceBuilder({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <label htmlFor="purSup" className="text-[12.5px] font-semibold text-ink-2">
-                المورد
+                {t('المورد')}
               </label>
               <select
                 id="purSup"
@@ -303,7 +304,7 @@ export function PurchaseInvoiceBuilder({
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="purWh" className="text-[12.5px] font-semibold text-ink-2">
-                المخزن المستلم
+                {t('المخزن المستلم')}
               </label>
               <select
                 id="purWh"
@@ -322,7 +323,7 @@ export function PurchaseInvoiceBuilder({
 
           <div className="flex flex-col gap-1">
             <label htmlFor="purBarcodeInput" className="text-[12.5px] font-semibold text-ink-2">
-              مسح الباركود السريع للاستلام (Enter)
+              {t('مسح الباركود السريع للاستلام (Enter)')}
             </label>
             <div className="flex gap-2">
               <Input
@@ -336,11 +337,11 @@ export function PurchaseInvoiceBuilder({
                     handleBarcodeScan();
                   }
                 }}
-                placeholder="امسح الباركود ثم اضغط Enter"
+                placeholder={t('امسح الباركود ثم اضغط Enter')}
                 aria-invalid={Boolean(barcodeError)}
               />
               <Button type="button" onClick={handleBarcodeScan}>
-                إضافة
+                {t('إضافة')}
               </Button>
             </div>
             {barcodeError && (
@@ -353,14 +354,14 @@ export function PurchaseInvoiceBuilder({
           {needsExchangeRate && (
             <div className="flex flex-col gap-1 rounded-[var(--radius-control)] border border-warn/40 bg-warn-soft/40 p-3">
               <label htmlFor="purExchangeRate" className="text-[12.5px] font-semibold text-ink-2">
-                سعر الصرف للفاتورة (د.ع مقابل 1 دولار — حتى 4 منازل عشرية)
+                {t('سعر الصرف للفاتورة (د.ع مقابل 1 دولار — حتى 4 منازل عشرية)')}
               </label>
               <Input
                 id="purExchangeRate"
                 dir="ltr"
                 type="text"
                 inputMode="decimal"
-                placeholder="مثال: 1480 أو ١٤٨٠"
+                placeholder={t('مثال: 1480 أو ١٤٨٠')}
                 value={exchangeRateRaw}
                 onChange={(e) => setExchangeRateRaw(e.target.value)}
                 aria-invalid={showExchangeRateErr}
@@ -375,7 +376,7 @@ export function PurchaseInvoiceBuilder({
 
           <div className="flex items-center justify-between pt-1">
             <span className="text-[13px] font-bold text-ink">
-              أصناف فاتورة الشراء ({currency === 'USD' ? '$' : 'د.ع'})
+              {t('أصناف فاتورة الشراء (')}{currency === 'USD' ? '$' : t('د.ع')})
             </span>
             <Button
               id="addPurLineBtn"
@@ -394,7 +395,7 @@ export function PurchaseInvoiceBuilder({
                 ]);
               }}
             >
-              + إضافة صنف
+              {t('+ إضافة صنف')}
             </Button>
           </div>
 
@@ -405,7 +406,7 @@ export function PurchaseInvoiceBuilder({
                 className="pur-line-row grid grid-cols-1 items-center gap-2 rounded-[var(--radius-control)] border border-border bg-surface-sub p-2.5 sm:grid-cols-[minmax(0,1fr)_88px_115px_100px_auto]"
               >
                 <select
-                  aria-label={`اختيار صنف الشراء ${idx + 1}`}
+                  aria-label={t('اختيار صنف الشراء {0}', idx + 1)}
                   value={line.productId}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -431,12 +432,12 @@ export function PurchaseInvoiceBuilder({
                   ))}
                 </select>
 
-                <label>الكمية
+                <label>{t('الكمية')}
                 <Input
                   dir="ltr"
                   type="text"
                   inputMode="numeric"
-                  aria-label={`كمية الشراء ${idx + 1}`}
+                  aria-label={t('كمية الشراء {0}', idx + 1)}
                   value={line.qty}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -448,14 +449,14 @@ export function PurchaseInvoiceBuilder({
                 />
                 </label>
 
-                <label>تكلفة الوحدة
+                <label>{t('تكلفة الوحدة')}
                 <Input
                   dir="ltr"
                   type="text"
                   inputMode={currency === 'USD' ? 'decimal' : 'numeric'}
-                  aria-label={`تكلفة الوحدة ${idx + 1}`}
+                  aria-label={t('تكلفة الوحدة {0}', idx + 1)}
                   value={line.unitCost}
-                  placeholder="التكلفة"
+                  placeholder={t('التكلفة')}
                   onChange={(e) => {
                     const val = e.target.value;
                     setLines((prev) =>
@@ -468,7 +469,7 @@ export function PurchaseInvoiceBuilder({
                 />
                 </label>
 
-                <div className="num text-left text-[13px] font-bold text-ink">
+                <div className="num to-end text-[13px] font-bold text-ink">
                   {formatMoney(evaluation.lineSubtotals[idx] ?? 0, currency)}
                 </div>
 
@@ -476,7 +477,7 @@ export function PurchaseInvoiceBuilder({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  aria-label="حذف سطر الشراء"
+                  aria-label={t('حذف سطر الشراء')}
                   disabled={lines.length <= 1}
                   onClick={() =>
                     setLines((prev) =>
@@ -504,11 +505,11 @@ export function PurchaseInvoiceBuilder({
       <div className="flex flex-col gap-4">
         <Card className="sticky top-[74px]">
           <CardHeader>
-            <CardTitle className="text-[16px]">ملخص فاتورة الشراء</CardTitle>
+            <CardTitle className="text-[16px]">{t('ملخص فاتورة الشراء')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3.5">
             <div className="flex items-center justify-between text-[13px]">
-              <span className="text-muted">إجمالي الشراء</span>
+              <span className="text-muted">{t('إجمالي الشراء')}</span>
               <strong className="num text-[17px] font-extrabold text-ink">
                 {formatMoney(evaluation.total, currency)}
               </strong>
@@ -516,7 +517,7 @@ export function PurchaseInvoiceBuilder({
 
             <div className="flex flex-col gap-1">
               <label htmlFor="purPaid" className="text-[12.5px] font-semibold text-ink-2">
-                المدفوع للمورد ({currency === 'USD' ? '$' : 'د.ع'})
+                {t('المدفوع للمورد (')}{currency === 'USD' ? '$' : t('د.ع')})
               </label>
               <Input
                 id="purPaid"
@@ -529,7 +530,7 @@ export function PurchaseInvoiceBuilder({
             </div>
 
             <div className="flex items-center justify-between rounded-[var(--radius-control)] bg-surface-sub px-3 py-2 text-[13px]">
-              <span className="text-muted">المتبقي للمورد</span>
+              <span className="text-muted">{t('المتبقي للمورد')}</span>
               <strong className="num font-bold text-warn">
                 {formatMoney(evaluation.remaining, currency)}
               </strong>
@@ -542,7 +543,7 @@ export function PurchaseInvoiceBuilder({
               onClick={() => void handleSubmit()}
               className="w-full py-2.5 text-[14px]"
             >
-              {submitting ? 'جارٍ الترحيل...' : 'ترحيل فاتورة الشراء'}
+              {submitting ? t('جارٍ الترحيل...') : t('ترحيل فاتورة الشراء')}
             </Button>
           </CardContent>
         </Card>

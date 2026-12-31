@@ -24,6 +24,7 @@ import {
   validateTransfer,
 } from '@/lib/validation';
 import type { Product, Warehouse, WarehouseId } from '@/types/trade';
+import { sampleText, t } from '@/lib/i18n';
 
 function getProductStock(product: Product, warehouseId: WarehouseId): number {
   return product.stockByWarehouse[warehouseId] ?? 0;
@@ -111,7 +112,7 @@ export function InventoryStocktakingView({
   const [npBar, setNpBar] = React.useState('');
   const [npPrice, setNpPrice] = React.useState('');
   const [npUsdPrice, setNpUsdPrice] = React.useState('');
-  const [npUom, setNpUom] = React.useState('كرتون');
+  const [npUom, setNpUom] = React.useState(() => sampleText('كرتون'));
   const [prodAttempted, setProdAttempted] = React.useState(false);
 
   // Transfer form
@@ -200,7 +201,7 @@ export function InventoryStocktakingView({
     setNpBar('');
     setNpPrice('');
     setNpUsdPrice('');
-    setNpUom('كرتون');
+    setNpUom(sampleText('كرتون'));
     setProdAttempted(false);
     setProdModalOpen(true);
   };
@@ -244,30 +245,30 @@ export function InventoryStocktakingView({
       (stAttempted || Object.values(stocktakeCounts).some((v) => Number(v) < 0)),
   );
   const selectedStocktakeWhName =
-    warehouses.find((w) => w.id === stocktakeWhId)?.name ?? 'المخزن المحدد';
+    warehouses.find((w) => w.id === stocktakeWhId)?.name ?? t('المخزن المحدد');
 
   return (
     <section
       id="view-inventory"
-      aria-label="المخازن والأصناف والجرد والتحويلات"
+      aria-label={t('المخازن والأصناف والجرد والتحويلات')}
       className="flex flex-col gap-5"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-[22px] font-extrabold tracking-[-0.015em] text-ink">
-            المخزون والأصناف
+            {t('المخزون والأصناف')}
           </h1>
           <p className="m-0 mt-0.5 text-[13px] text-muted">
-            أرصدة الأصناف في جميع المخازن وحالة إعادة الطلب.
+            {t('أرصدة الأصناف في جميع المخازن وحالة إعادة الطلب.')}
           </p>
         </div>
         {allowCatalogWrite && (
           <div className="print-hide flex flex-wrap gap-2">
-            <Button onClick={() => document.getElementById('stocktake-sheet')?.scrollIntoView()}>ورقة الجرد</Button>
-            <Button id="addWarehouseBtn" onClick={() => setWarehouseOpen(true)}>+ إضافة مخزن</Button>
-            <Button onClick={openAddProductModal}>+ إضافة صنف</Button>
+            <Button onClick={() => document.getElementById('stocktake-sheet')?.scrollIntoView()}>{t('ورقة الجرد')}</Button>
+            <Button id="addWarehouseBtn" onClick={() => setWarehouseOpen(true)}>{t('+ إضافة مخزن')}</Button>
+            <Button onClick={openAddProductModal}>{t('+ إضافة صنف')}</Button>
             <Button variant="primary" disabled={warehouses.length < 2 || !products.length} onClick={() => setTransferOpen(true)}>
-              + تحويل بين المخازن
+              {t('+ تحويل بين المخازن')}
             </Button>
           </div>
         )}
@@ -278,53 +279,53 @@ export function InventoryStocktakingView({
           role="note"
           className="rounded-[var(--radius-panel)] border border-border bg-surface-sub px-3.5 py-2.5 text-[12.5px] font-semibold text-muted"
         >
-          صلاحية العرض فقط: إدارة الأصناف والتحويلات المخزنية واعتماد الجرد متاحة للمالك ومدير المخزن فقط.
+          {t('صلاحية العرض فقط: إدارة الأصناف والتحويلات المخزنية واعتماد الجرد متاحة للمالك ومدير المخزن فقط.')}
         </div>
       )}
 
       {/* Product Catalog */}
       <Card>
-        <TableTools title="دليل الأصناف" placeholder="الاسم، الرمز أو الباركود" count={catalogRows.length} {...catalog.controls} options={[{id:'low',label:'دون حد الطلب'},{id:'zero',label:'رصيد صفري'}]} />
+        <TableTools title={t('دليل الأصناف')} placeholder={t('الاسم، الرمز أو الباركود')} count={catalogRows.length} {...catalog.controls} options={[{id:'low',label:t('دون حد الطلب')},{id:'zero',label:t('رصيد صفري')}]} />
         <div
           className="w-full overflow-x-auto"
           tabIndex={0}
           role="region"
-          aria-label="جدول الأصناف والأرصدة"
+          aria-label={t('جدول الأصناف والأرصدة')}
         >
           <table className="w-full border-collapse text-[13px]">
             <thead>
               <tr>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  رمز الصنف
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('رمز الصنف')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  الباركود
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('الباركود')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  اسم الصنف
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('اسم الصنف')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  التعبئة
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('التعبئة')}
                 </th>
                 {warehouses.map((w) => (
                   <th
                     key={w.id}
-                    className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted"
+                    className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted"
                   >
                     {w.name}
                   </th>
                 ))}
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  الإجمالي
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('الإجمالي')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  سعر البيع
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('سعر البيع')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  الحالة
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('الحالة')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  إجراء
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('إجراء')}
                 </th>
               </tr>
             </thead>
@@ -340,22 +341,22 @@ export function InventoryStocktakingView({
                     key={p.id}
                     className="border-b border-border last:border-b-0 hover:bg-surface-sub"
                   >
-                    <td data-label="رمز الصنف" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    <td data-label={t('رمز الصنف')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                       <span className="num">{p.sku}</span>
                     </td>
-                    <td data-label="الباركود" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    <td data-col="barcode" data-label={t('الباركود')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                       <span className="num">{p.barcode || '—'}</span>
                     </td>
-                    <td data-label="اسم الصنف" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    <td data-col="name" data-label={t('اسم الصنف')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                       <strong><bdi>{p.name}</bdi></strong>
                     </td>
-                    <td data-label="التعبئة" className="whitespace-nowrap px-3.5 py-2.5 align-middle">{p.uom}</td>
+                    <td data-label={t('التعبئة')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">{p.uom}</td>
                     {warehouses.map((w) => {
                       const qty = getProductStock(p, w.id);
                       return (
                         <td data-label={w.name}
                           key={w.id}
-                          className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle"
+                          className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle"
                         >
                           <span className={qty <= 0 ? 'num text-muted' : 'num'}>
                             {qty.toFixed(3)}
@@ -363,33 +364,33 @@ export function InventoryStocktakingView({
                         </td>
                       );
                     })}
-                    <td data-label="الإجمالي" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                    <td data-label={t('الإجمالي')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                       <span className={low ? 'num font-bold text-danger' : 'num font-bold'}>
                         {authoritativeTotal.toFixed(3)}
                       </span>
                     </td>
-                    <td data-label="سعر البيع" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                    <td data-col="price" data-label={t('سعر البيع')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                       <span className="num">{formatMoney(p.iqdPrice, 'IQD')}</span><br/><span className="num text-usd-ink">{formatMoney(p.usdPrice, 'USD')}</span>
                     </td>
-                    <td data-label="الحالة" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
-                      {low ? <Badge tone="danger">دون حد الطلب</Badge> : <Badge tone="ok">متوفر</Badge>}
+                    <td data-label={t('الحالة')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                      {low ? <Badge tone="danger">{t('دون حد الطلب')}</Badge> : <Badge tone="ok">{t('متوفر')}</Badge>}
                     </td>
-                    <td data-label="إجراء" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    <td data-col="action" data-label={t('إجراء')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                       {allowCatalogWrite ? (
                         <div className="flex gap-1.5">
                           {onUpdateProduct && (
                             <Button size="sm" data-edit-prod={p.id} onClick={() => openEditProductModal(p)}>
-                              تعديل
+                              {t('تعديل')}
                             </Button>
                           )}
                           {onArchiveProduct && (
                             <Button size="sm" data-archive-prod={p.id} onClick={() => setArchiveTarget(p)}>
-                              أرشفة
+                              {t('أرشفة')}
                             </Button>
                           )}
                         </div>
                       ) : (
-                        <span className="text-[12px] text-muted">عرض فقط</span>
+                        <span className="text-[12px] text-muted">{t('عرض فقط')}</span>
                       )}
                     </td>
                   </tr>
@@ -405,14 +406,13 @@ export function InventoryStocktakingView({
         <CardHeader>
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <CardTitle>ورقة الجرد المخزني ({selectedStocktakeWhName})</CardTitle>
+              <CardTitle>{t('ورقة الجرد المخزني (')}{selectedStocktakeWhName})</CardTitle>
               <div className="mt-0.5 text-[12px] text-muted">
-                أدخل العدّ الفعلي ثم راجع الفروقات — لا يتم تعديل الرصيد إلا بعد اعتماد المالك أو مدير
-                المخزن
+                {t('أدخل العدّ الفعلي ثم راجع الفروقات — لا يتم تعديل الرصيد إلا بعد اعتماد المالك أو مدير المخزن')}
               </div>
             </div>
             <label htmlFor="stWarehouseSelect" className="sr-only">
-              اختر المخزن للجرد
+              {t('اختر المخزن للجرد')}
             </label>
             <select
               id="stWarehouseSelect"
@@ -428,7 +428,7 @@ export function InventoryStocktakingView({
             </select>
           </div>
           <Badge id="stocktakeStatusBadge" tone="warn">
-            بانتظار المراجعة والاعتماد
+            {t('بانتظار المراجعة والاعتماد')}
           </Badge>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -436,22 +436,22 @@ export function InventoryStocktakingView({
             className="w-full overflow-x-auto"
             tabIndex={0}
             role="region"
-            aria-label="جدول ورقة الجرد المخزني"
+            aria-label={t('جدول ورقة الجرد المخزني')}
           >
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr>
-                  <th className="border-b border-border bg-surface px-3.5 py-2 text-right text-[11.5px] font-bold text-muted">
-                    الصنف
+                  <th className="border-b border-border bg-surface px-3.5 py-2 text-start text-[11.5px] font-bold text-muted">
+                    {t('الصنف')}
                   </th>
-                  <th className="border-b border-border bg-surface px-3.5 py-2 text-left text-[11.5px] font-bold text-muted">
-                    الرصيد الدفتري
+                  <th className="border-b border-border bg-surface px-3.5 py-2 to-end text-[11.5px] font-bold text-muted">
+                    {t('الرصيد الدفتري')}
                   </th>
-                  <th className="border-b border-border bg-surface px-3.5 py-2 text-right text-[11.5px] font-bold text-muted">
-                    العدّ الفعلي
+                  <th className="border-b border-border bg-surface px-3.5 py-2 text-start text-[11.5px] font-bold text-muted">
+                    {t('العدّ الفعلي')}
                   </th>
-                  <th className="border-b border-border bg-surface px-3.5 py-2 text-left text-[11.5px] font-bold text-muted">
-                    الفرق (الفعلي - الدفتري)
+                  <th className="border-b border-border bg-surface px-3.5 py-2 to-end text-[11.5px] font-bold text-muted">
+                    {t('الفرق (الفعلي - الدفتري)')}
                   </th>
                 </tr>
               </thead>
@@ -468,12 +468,12 @@ export function InventoryStocktakingView({
                       <td className="px-3.5 py-2.5">
                         <strong>{p.name}</strong>
                       </td>
-                      <td className="px-3.5 py-2.5 text-left">
+                      <td className="px-3.5 py-2.5 to-end">
                         <span className="num">{bookQty}</span>
                       </td>
                       <td className="px-3.5 py-2.5">
                         <label htmlFor={inputId} className="sr-only">
-                          العد الفعلي لـ {p.name}
+                          {t('العد الفعلي لـ')} {p.name}
                         </label>
                         <Input
                           id={inputId}
@@ -505,7 +505,7 @@ export function InventoryStocktakingView({
                           className="w-[96px] py-1.5 text-center"
                         />
                       </td>
-                      <td className="px-3.5 py-2.5 text-left">
+                      <td className="px-3.5 py-2.5 to-end">
                         <span className={variance ? (variance > 0 ? "num font-bold text-ok" : "num font-bold text-danger") : "num text-muted"}>
                           {variance > 0 ? `+${variance}` : String(variance)}
                         </span>
@@ -528,11 +528,10 @@ export function InventoryStocktakingView({
               className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-warn bg-warn-soft px-3.5 py-2.5 text-[12.5px] font-semibold text-warn"
             >
               <span>
-                تغيّر الرصيد الدفتري بعد إدخال العد لهذه الأصناف: {staleCounts.map((p) => p.name).join('، ')}. أعد
-                عدّها قبل المراجعة.
+                {t('تغيّر الرصيد الدفتري بعد إدخال العد لهذه الأصناف:')} {staleCounts.map((p) => p.name).join(t('، '))}{t('. أعد عدّها قبل المراجعة.')}
               </span>
               <Button id="stRecountBtn" size="sm" onClick={recountStale}>
-                إلغاء العد القديم وإعادة العد
+                {t('إلغاء العد القديم وإعادة العد')}
               </Button>
             </div>
           )}
@@ -547,7 +546,7 @@ export function InventoryStocktakingView({
                 setReviewOpen(true);
               }}
             >
-              مراجعة واعتماد فروقات الجرد
+              {t('مراجعة واعتماد فروقات الجرد')}
             </Button>
           </div>
         </CardContent>
@@ -559,13 +558,13 @@ export function InventoryStocktakingView({
       <AppDialog
         open={reviewOpen}
         onOpenChange={setReviewOpen}
-        title="مراجعة واعتماد فروقات الجرد المخزني"
+        title={t('مراجعة واعتماد فروقات الجرد المخزني')}
         mode="modal"
         widthClassName="max-w-[480px]"
         contentId="stocktakeApproveModal"
         footer={
           <>
-            <Button onClick={() => setReviewOpen(false)}>تراجع للتعديل</Button>
+            <Button onClick={() => setReviewOpen(false)}>{t('تراجع للتعديل')}</Button>
             <Button
               id="confirmStocktakeApproveBtn"
               variant="primary"
@@ -587,14 +586,13 @@ export function InventoryStocktakingView({
                 }
               }}
             >
-              اعتماد وترحيل التسويات
+              {t('اعتماد وترحيل التسويات')}
             </Button>
           </>
         }
       >
         <p className="m-0 text-[12.5px] text-muted">
-          يرجى مراجعة الفروقات التالية قبل الترحيل النهائي لتسويات المخزون (يتطلب صلاحية المالك أو
-          مدير المخزن):
+          {t('يرجى مراجعة الفروقات التالية قبل الترحيل النهائي لتسويات المخزون (يتطلب صلاحية المالك أو مدير المخزن):')}
         </p>
         <div
           id="stSummaryText"
@@ -606,14 +604,14 @@ export function InventoryStocktakingView({
           }
         >
           {stEval.hasVariances
-            ? `فروقات ${selectedStocktakeWhName}: ${products
+            ? t('فروقات {0}: {1}. لن يتم ترحيل أي تسوية إلا بعد الضغط على اعتماد.', selectedStocktakeWhName, products
                 .filter((p) => (stEval.variances[p.id] ?? 0) !== 0)
                 .map((p) => {
                   const v = stEval.variances[p.id] ?? 0;
                   return `${p.name} (${v > 0 ? `+${v}` : v})`;
                 })
-                .join(' · ')}. لن يتم ترحيل أي تسوية إلا بعد الضغط على اعتماد.`
-            : `لا توجد فروقات في ${selectedStocktakeWhName} — الأرصدة الدفترية والفعلية متطابقة 100% ولا يلزم ترحيل تسوية.`}
+                .join(' · '))
+            : t('لا توجد فروقات في {0} — الأرصدة الدفترية والفعلية متطابقة 100% ولا يلزم ترحيل تسوية.', selectedStocktakeWhName)}
         </div>
       </AppDialog>
 
@@ -621,15 +619,15 @@ export function InventoryStocktakingView({
       <AppDialog
         open={transferOpen}
         onOpenChange={setTransferOpen}
-        title="تحويل بضاعة بين المخازن"
+        title={t('تحويل بضاعة بين المخازن')}
         mode="modal"
         widthClassName="max-w-[600px]"
         contentId="transferModal"
         footer={
           <>
-            <span className="text-[11.5px] text-muted">متوسط التكلفة يبقى ثابتاً عند النقل</span>
+            <span className="text-[11.5px] text-muted">{t('متوسط التكلفة يبقى ثابتاً عند النقل')}</span>
             <div className="flex gap-2">
-              <Button onClick={() => setTransferOpen(false)}>إلغاء</Button>
+              <Button onClick={() => setTransferOpen(false)}>{t('إلغاء')}</Button>
               <Button
                 variant="primary"
                 onClick={async () => {
@@ -651,7 +649,7 @@ export function InventoryStocktakingView({
                   }
                 }}
               >
-                تأكيد التحويل
+                {t('تأكيد التحويل')}
               </Button>
             </div>
           </>
@@ -659,7 +657,7 @@ export function InventoryStocktakingView({
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="trProd" className="text-[12.5px] font-semibold text-ink-2">
-            الصنف
+            {t('الصنف')}
           </label>
           <select
             id="trProd"
@@ -677,7 +675,7 @@ export function InventoryStocktakingView({
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="trFrom" className="text-[12.5px] font-semibold text-ink-2">
-              من مخزن
+              {t('من مخزن')}
             </label>
             <select
               id="trFrom"
@@ -690,7 +688,7 @@ export function InventoryStocktakingView({
                 const avail = prod ? getProductStock(prod, w.id) : 0;
                 return (
                   <option key={w.id} value={w.id}>
-                    {w.name} (متوفر: {avail})
+                    {w.name} {t('(متوفر:')} {avail})
                   </option>
                 );
               })}
@@ -698,7 +696,7 @@ export function InventoryStocktakingView({
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="trTo" className="text-[12.5px] font-semibold text-ink-2">
-              إلى مخزن
+              {t('إلى مخزن')}
             </label>
             <select
               id="trTo"
@@ -718,12 +716,12 @@ export function InventoryStocktakingView({
         </div>
         {trVal.sameWarehouse && (
           <span id="trErr" role="alert" className="text-[12px] font-semibold text-danger">
-            لا يمكن اختيار نفس المخزن كمصدر ووجهة للتحويل.
+            {t('لا يمكن اختيار نفس المخزن كمصدر ووجهة للتحويل.')}
           </span>
         )}
         <div className="flex flex-col gap-1">
           <label htmlFor="trQty" className="text-[12.5px] font-semibold text-ink-2">
-            الكمية المراد نقلها
+            {t('الكمية المراد نقلها')}
           </label>
           <Input
             id="trQty"
@@ -750,13 +748,13 @@ export function InventoryStocktakingView({
           setProdModalOpen(open);
           if (!open) setEditingProduct(null);
         }}
-        title={editingProduct ? `تعديل الصنف — ${editingProduct.name}` : 'إضافة صنف جديد'}
+        title={editingProduct ? t('تعديل الصنف — {0}', editingProduct.name) : t('إضافة صنف جديد')}
         mode="modal"
         widthClassName="max-w-[460px]"
         contentId="productModal"
         footer={
           <>
-            <Button onClick={() => setProdModalOpen(false)}>إلغاء</Button>
+            <Button onClick={() => setProdModalOpen(false)}>{t('إلغاء')}</Button>
             <Button
               id="saveProductBtn"
               variant="primary"
@@ -794,14 +792,14 @@ export function InventoryStocktakingView({
                 })
               }
             >
-              {editingProduct ? 'حفظ التعديلات' : 'حفظ الصنف'}
+              {editingProduct ? t('حفظ التعديلات') : t('حفظ الصنف')}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="npName" className="text-[12.5px] font-semibold text-ink-2">
-            اسم الصنف
+            {t('اسم الصنف')}
           </label>
           <Input
             id="npName"
@@ -814,7 +812,7 @@ export function InventoryStocktakingView({
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="npSku" className="text-[12.5px] font-semibold text-ink-2">
-              رمز الصنف (SKU)
+              {t('رمز الصنف (SKU)')}
             </label>
             <Input
               id="npSku"
@@ -827,7 +825,7 @@ export function InventoryStocktakingView({
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="npBar" className="text-[12.5px] font-semibold text-ink-2">
-              الباركود (اختياري)
+              {t('الباركود (اختياري)')}
             </label>
             <Input
               id="npBar"
@@ -842,7 +840,7 @@ export function InventoryStocktakingView({
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="npPrice" className="text-[12.5px] font-semibold text-ink-2">
-              سعر البيع (د.ع)
+              {t('سعر البيع (د.ع)')}
             </label>
             <Input
               id="npPrice"
@@ -857,7 +855,7 @@ export function InventoryStocktakingView({
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="npUsdPrice" className="text-[12.5px] font-semibold text-ink-2">
-              سعر البيع ($)
+              {t('سعر البيع ($)')}
             </label>
             <Input
               id="npUsdPrice"
@@ -873,7 +871,7 @@ export function InventoryStocktakingView({
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="npUom" className="text-[12.5px] font-semibold text-ink-2">
-            وحدة التعبئة
+            {t('وحدة التعبئة')}
           </label>
           <Input id="npUom" value={npUom} onChange={(e) => setNpUom(e.target.value)} />
         </div>
@@ -889,8 +887,8 @@ export function InventoryStocktakingView({
         onOpenChange={(open) => {
           if (!open) setArchiveTarget(null);
         }}
-        title={archiveTarget ? `أرشفة الصنف «${archiveTarget.name}»` : 'أرشفة صنف'}
-        body="سيتم إخفاء الصنف من الدليل النشط والعمليات الجديدة مع الاحتفاظ الكامل بجميع الفواتير وحركات المخزون السابقة."
+        title={archiveTarget ? t('أرشفة الصنف «{0}»', archiveTarget.name) : t('أرشفة صنف')}
+        body={t('سيتم إخفاء الصنف من الدليل النشط والعمليات الجديدة مع الاحتفاظ الكامل بجميع الفواتير وحركات المخزون السابقة.')}
         onConfirm={async () => {
           if (archiveTarget && onArchiveProduct) {
             await onArchiveProduct(archiveTarget.id);

@@ -1,7 +1,8 @@
-import type { RefObject } from 'react';
+import { useEffect, type RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLang } from '@/lib/i18n';
 import { formatAmount } from './HeroDashboard';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -10,6 +11,8 @@ const POSE = { transformPerspective: 1800, rotationY: 3, rotationX: 1, skewX: 0,
 
 /** All homepage motion. Without it (reduced motion) the markup already shows the final state. */
 export function useHomeMotion(root: RefObject<HTMLDivElement | null>) {
+  const lang = useLang();
+  useEffect(() => ScrollTrigger.refresh(), [lang]); // the text reflows
   useGSAP(
     () => {
       const mm = gsap.matchMedia();

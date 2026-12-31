@@ -48,6 +48,7 @@
 .home-rule { gap: 20px; }
 .home-rule h2 { font-size: 16px; font-weight: 700; }
 .home-rule i { height: 1px; background: var(--line); flex: 1; transform-origin: right; }
+html[dir=ltr] :is(.home-rule i, .dash-track i) { transform-origin: left; }
 .home-features, .home-tour { scroll-margin-top: 100px; }
 .home-features-list { margin-top: 28px; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .home-feature { padding-inline: 12%; }
@@ -59,7 +60,7 @@
 .home-feature p { margin-top: 3px; color: var(--soft); font-size: 14px; }
 .home-feature-icon { flex: none; padding-top: 5px; color: var(--brand-accent); }
 .home-feature-icon svg { width: 30px; height: 30px; }
-.home-feature ul { display: grid; gap: 9px; color: var(--soft); margin: 18px 48px 0 0; }
+.home-feature ul { display: grid; gap: 9px; color: var(--soft); margin-block: 18px 0; margin-inline: 48px 0; }
 .home-tour { margin-block: 82px; border-top: 1px solid var(--line); padding-top: 62px; }
 .tour-copy h2 { font-size: clamp(25px,2.65vw,40px); }
 .home-stage { scroll-margin-top: 98px; container-type: inline-size; position: relative; }
@@ -97,7 +98,7 @@
 
 .dash {
   --panel-d: #173748; --line-d: #325363; --text-d: #F2F5FB; --soft-d: #bccfd6;
-  font-size: calc(100cqw / 78); display: flex; direction: rtl; color: var(--text-d); line-height: 1.5;
+  font-size: calc(100cqw / 78); display: flex; color: var(--text-d); line-height: 1.5;
   background: #102a37; border: 0.45em solid #426674; border-radius: 2.4em; overflow: hidden;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 1em 4em -2em rgb(0 0 0 / 0.36), 0 0 0 1px rgb(140 170 230 / 0.25);
 }
@@ -152,6 +153,7 @@
 .dash-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0.8em; align-items: center; margin-top: 0.8em; }
 .dash-split > svg { width: 100%; }
 .dash-split text { fill: var(--soft-d); font-size: 9px; direction: rtl; text-anchor: start; }
+html[dir=ltr] .dash-split text { direction: ltr; text-anchor: end; }
 .dash-split circle { fill: var(--c); }
 .dash-gauge { text-align: center; border-inline-start: 1px solid var(--line-d); padding-inline-start: 0.8em; }
 .dash-gauge svg { width: 100%; }

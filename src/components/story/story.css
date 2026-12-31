@@ -31,7 +31,7 @@
 .story-header a:hover { text-decoration: underline; text-underline-offset: 6px; }
 
 /* Two ledgers, two streams: they run together and never merge. */
-.story-streams { position: fixed; inset-block: 0; left: 8px; z-index: 4; display: flex; gap: 5px; pointer-events: none; }
+.story-streams { position: fixed; inset-block: 0; inset-inline-end: 8px; z-index: 4; display: flex; gap: 5px; pointer-events: none; }
 .story-stream { width: 2px; height: 100%; }
 .story-stream i { display: block; width: 100%; height: 100%; transform-origin: top; }
 .story-stream-iqd i { background: var(--iqd); }
@@ -41,7 +41,7 @@
 .story-view, .story-shutter, .story-scrim { position: absolute; inset: 0; }
 .story-view { background: var(--night-2); }
 .story-media { width: 100%; height: 100%; object-fit: cover; }
-.story-depot { position: absolute; width: min(49vw,820px); left: 3vw; top: 53%; transform: translateY(-50%); }
+.story-depot { position: absolute; width: min(49vw,820px); inset-inline-end: 3vw; top: 53%; transform: translateY(-50%); }
 .story-box {
   display: block; border-radius: 3px;
   background:
@@ -58,6 +58,7 @@
 }
 @media (prefers-reduced-motion: no-preference) { .story-shutter { display: block; } }
 .story-scrim { z-index: 2; background: linear-gradient(to left, rgb(10 31 42 / 0.92) 0%, rgb(10 31 42 / 0.7) 38%, transparent 68%); }
+html[dir=ltr] .story-scrim { background: linear-gradient(to right, rgb(10 31 42 / 0.92) 0%, rgb(10 31 42 / 0.7) 38%, transparent 68%); }
 .story-dawn-copy { position: relative; z-index: 3; padding: 96px clamp(20px, 6vw, 88px); width: min(52%, 880px); }
 .story-dawn-copy h1 { font-size: clamp(2.75rem, 5.6vw, 5.5rem); line-height: 1.25; }
 .story-dawn-copy p { margin-top: 20px; font-size: clamp(1.05rem, 1.7vw, 1.35rem); }
@@ -102,7 +103,7 @@
 
 @media (max-width: 899px) {
   .story-dawn { align-items: flex-start; }
-  .story-scrim { background: linear-gradient(180deg, rgb(10 31 42 / 0.9) 0%, rgb(10 31 42 / 0.6) 50%, transparent 72%); }
+  html[dir] .story-scrim { background: linear-gradient(180deg, rgb(10 31 42 / 0.9) 0%, rgb(10 31 42 / 0.6) 50%, transparent 72%); }
   .story-dawn-copy { padding-top: 104px; }
   .story-stock { grid-template-columns: minmax(0, 1fr); }
   .story-stack { min-height: 200px; }

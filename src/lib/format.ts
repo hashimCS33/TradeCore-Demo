@@ -1,5 +1,6 @@
 import { roundMoney } from '@/lib/money';
 import type { Currency } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 export function formatMoney(value: number, currency: Currency): string {
   const rounded = roundMoney(value, currency);
@@ -12,7 +13,7 @@ export function formatMoney(value: number, currency: Currency): string {
       })
     );
   }
-  return `${rounded.toLocaleString('en-US')} د.ع`;
+  return t('{0} د.ع', rounded.toLocaleString('en-US'));
 }
 
 export function formatCompactAmount(value: number, currency: Currency): string {

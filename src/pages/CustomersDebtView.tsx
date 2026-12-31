@@ -12,6 +12,7 @@ import { formatCompactAmount, formatMoney } from '@/lib/format';
 import { canArchiveParty, canCreateSalesOrReceipts } from '@/lib/rbac';
 import { validateNewCustomer } from '@/lib/validation';
 import type { Currency, Customer, StatementRow } from '@/types/trade';
+import { sampleText, t } from '@/lib/i18n';
 
 export interface CustomersDebtViewProps {
   customers: ReadonlyArray<Customer>;
@@ -75,7 +76,7 @@ export function CustomersDebtView({
     };
   }, [stmtCustomer, stmtCurrency, onLoadStatement, customers]);
   const [name, setName] = React.useState('');
-  const [city, setCity] = React.useState('بغداد');
+  const [city, setCity] = React.useState(() => sampleText('بغداد'));
   const [iqdLimitRaw, setIqdLimitRaw] = React.useState('0');
   const [usdLimitRaw, setUsdLimitRaw] = React.useState('0');
   const [attempted, setAttempted] = React.useState(false);
@@ -87,7 +88,7 @@ export function CustomersDebtView({
   const openAddCustomerModal = () => {
     setEditingCustomer(null);
     setName('');
-    setCity('بغداد');
+    setCity(sampleText('بغداد'));
     setIqdLimitRaw('0');
     setUsdLimitRaw('0');
     setAttempted(false);
@@ -97,7 +98,7 @@ export function CustomersDebtView({
   const openEditCustomerModal = (c: Customer) => {
     setEditingCustomer(c);
     setName(c.name);
-    setCity(c.city || 'بغداد');
+    setCity(c.city || sampleText('بغداد'));
     setIqdLimitRaw(String(c.iqdLimit));
     setUsdLimitRaw(String(c.usdLimit));
     setAttempted(false);
@@ -108,59 +109,59 @@ export function CustomersDebtView({
   const showErr = Boolean(validation.error && attempted);
 
   return (
-    <section id="view-customers" aria-label="ذمم العملاء والتحصيل" className="flex flex-col gap-5">
+    <section id="view-customers" aria-label={t('ذمم العملاء والتحصيل')} className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-[22px] font-extrabold tracking-[-0.015em] text-ink">
-            ذمم العملاء والتحصيل
+            {t('ذمم العملاء والتحصيل')}
           </h1>
           <p className="m-0 mt-0.5 text-[13px] text-muted">
-            اطّلع على الرصيد وسقف الائتمان لكل عملة.
+            {t('اطّلع على الرصيد وسقف الائتمان لكل عملة.')}
           </p>
         </div>
         <div className="print-hide flex flex-wrap gap-2">
-          {allowCustomerWrite && <Button onClick={openAddCustomerModal}>+ إضافة عميل</Button>}
-          <Button disabled={!customers.length} onClick={() => setStmtCustomer(customers[0] ?? null)}>كشف حساب عميل (A4)</Button>
+          {allowCustomerWrite && <Button onClick={openAddCustomerModal}>{t('+ إضافة عميل')}</Button>}
+          <Button disabled={!customers.length} onClick={() => setStmtCustomer(customers[0] ?? null)}>{t('كشف حساب عميل (A4)')}</Button>
           {allowCustomerWrite && (
             <Button variant="primary" onClick={onOpenReceipt}>
-              + تسجيل سند قبض
+              {t('+ تسجيل سند قبض')}
             </Button>
           )}
         </div>
       </div>
 
       <Card>
-        <TableTools title="دليل العملاء" placeholder="اسم العميل أو المدينة" count={clientsRows.length} {...clients.controls} options={[{id:'due',label:'عليهم رصيد'},{id:'limit',label:'تجاوزوا الحد'}]} />
+        <TableTools title={t('دليل العملاء')} placeholder={t('اسم العميل أو المدينة')} count={clientsRows.length} {...clients.controls} options={[{id:'due',label:t('عليهم رصيد')},{id:'limit',label:t('تجاوزوا الحد')}]} />
         <div
           className="w-full overflow-x-auto"
           tabIndex={0}
           role="region"
-          aria-label="جدول ذمم العملاء"
+          aria-label={t('جدول ذمم العملاء')}
         >
           <table className="w-full border-collapse text-[13px]">
             <thead>
               <tr>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  العميل
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('العميل')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  المدينة
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('المدينة')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  الرصيد (د.ع)
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('الرصيد (د.ع)')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  سقف الائتمان (د.ع)
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('سقف الائتمان (د.ع)')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                  الرصيد (USD)
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                  {t('الرصيد (USD)')}
                 </th>
-                <th className="text-left">سقف الائتمان (USD)</th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  الحالة
+                <th className="to-end">{t('سقف الائتمان (USD)')}</th>
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('الحالة')}
                 </th>
-                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                  إجراء
+                <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                  {t('إجراء')}
                 </th>
               </tr>
             </thead>
@@ -175,52 +176,52 @@ export function CustomersDebtView({
                     key={c.id}
                     className="border-b border-border last:border-b-0 hover:bg-surface-sub"
                   >
-                    <td data-label="العميل" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    <td data-label={t('العميل')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                       <strong><bdi>{c.name}</bdi></strong>
                     </td>
-                    <td data-label="المدينة" className="whitespace-nowrap px-3.5 py-2.5 align-middle">{c.city}</td>
-                    <td data-label="رصيد الدينار" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                    <td data-label={t('المدينة')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">{c.city}</td>
+                    <td data-label={t('رصيد الدينار')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                       <span className={overIqd ? 'num font-bold text-danger' : 'num'}>
                         {formatCompactAmount(c.iqdBal, 'IQD')}
                       </span>
                     </td>
-                    <td data-label="سقف الدينار" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                    <td data-label={t('سقف الدينار')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                       <span className="num">{formatCompactAmount(c.iqdLimit, 'IQD')}</span>
                     </td>
-                    <td data-label="رصيد الدولار" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                    <td data-label={t('رصيد الدولار')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                       <span className={overUsd ? 'num font-bold text-danger' : 'num'}>{formatCompactAmount(c.usdBal, 'USD')}</span>
                     </td>
-                    <td data-label="سقف الدولار" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    <td data-label={t('سقف الدولار')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                       <span className="num">{formatCompactAmount(c.usdLimit, 'USD')}</span>
                     </td>
-                    <td data-label="الحالة" className="whitespace-nowrap text-right">
+                    <td data-label={t('الحالة')} className="whitespace-nowrap text-start">
                       {overIqd || overUsd ? (
                         <Badge tone="danger" dot>
-                          تجاوز الحد <bdi dir="ltr">({overIqd && overUsd ? 'IQD / USD' : overUsd ? 'USD' : c.iqdLimit > 0 ? pct + '% IQD' : 'IQD'})</bdi>
+                          {t('تجاوز الحد')} <bdi dir="ltr">({overIqd && overUsd ? 'IQD / USD' : overUsd ? 'USD' : c.iqdLimit > 0 ? pct + '% IQD' : 'IQD'})</bdi>
                         </Badge>
                       ) : (
                         <Badge tone="ok" dot>
-                          ضمن الحد
+                          {t('ضمن الحد')}
                         </Badge>
                       )}
                     </td>
-                    <td data-label="إجراء" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                    <td data-col="action" data-label={t('إجراء')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                       <div className="flex gap-1.5">
                         <Button
                           size="sm"
                           data-stmt-cust={c.id}
                           onClick={() => setStmtCustomer(c)}
                         >
-                          كشف حساب
+                          {t('كشف حساب')}
                         </Button>
                         {allowCustomerWrite && onUpdateCustomer && (
                           <Button size="sm" data-edit-cust={c.id} onClick={() => openEditCustomerModal(c)}>
-                            تعديل
+                            {t('تعديل')}
                           </Button>
                         )}
                         {allowArchiveCustomer && onArchiveCustomer && (
                           <Button size="sm" data-archive-cust={c.id} onClick={() => setArchiveTarget(c)}>
-                            أرشفة
+                            {t('أرشفة')}
                           </Button>
                         )}
                       </div>
@@ -239,16 +240,16 @@ export function CustomersDebtView({
         onOpenChange={(open) => {
           if (!open) setStmtCustomer(null);
         }}
-        title={stmtCustomer ? `كشف حساب عميل (A4) — ${stmtCustomer.name}` : 'كشف حساب عميل (A4)'}
+        title={stmtCustomer ? t('كشف حساب عميل (A4) — {0}', stmtCustomer.name) : t('كشف حساب عميل (A4)')}
         mode="modal"
         widthClassName="max-w-[800px]"
         contentId="statementModal"
         printable
         footer={
           <>
-            <span className="text-[11.5px] text-muted">TradeCore · تطوير CodeHash</span>
+            <span className="text-[11.5px] text-muted">{t('TradeCore · تطوير CodeHash')}</span>
             <Button variant="primary" disabled={stmtLoading || stmtError} onClick={() => window.print()}>
-              طباعة / تصدير PDF
+              {t('طباعة / تصدير PDF')}
             </Button>
           </>
         }
@@ -260,20 +261,20 @@ export function CustomersDebtView({
               className="flex flex-wrap justify-between gap-2 border-b border-border pb-2 text-[12.5px] text-muted"
             >
               <span>
-                العملة:{' '}
+                {t('العملة:')}{' '}
                 <strong className="text-ink">
-                  {stmtCurrency === 'USD' ? 'دولار أمريكي ($) فقط' : 'دينار عراقي (د.ع) فقط'}
+                  {stmtCurrency === 'USD' ? t('دولار أمريكي ($) فقط') : t('دينار عراقي (د.ع) فقط')}
                 </strong>
                 <button
                   type="button"
                   onClick={() => setStmtCurrency((c) => (c === 'IQD' ? 'USD' : 'IQD'))}
-                  className="print-hide mr-2 cursor-pointer rounded border border-border-strong px-2 py-0.5 text-[11px] font-bold text-primary"
+                  className="print-hide ms-2 cursor-pointer rounded border border-border-strong px-2 py-0.5 text-[11px] font-bold text-primary"
                 >
-                  تبديل إلى {stmtCurrency === 'IQD' ? 'USD' : 'د.ع'}
+                  {t('تبديل إلى')} {stmtCurrency === 'IQD' ? 'USD' : t('د.ع')}
                 </button>
               </span>
               <span>
-                الرصيد النهائي:{' '}
+                {t('الرصيد النهائي:')}{' '}
                 <strong className="num text-danger">
                   {stmtLoading || stmtError ? '—' : formatMoney(stmtBalance, stmtCurrency)}
                 </strong>
@@ -283,25 +284,25 @@ export function CustomersDebtView({
               className="w-full overflow-x-auto"
               tabIndex={0}
               role="region"
-              aria-label="جدول كشف حساب العميل"
+              aria-label={t('جدول كشف حساب العميل')}
             >
               <table className="w-full border-collapse text-[13px]">
                 <thead>
                   <tr>
-                    <th className="border-b border-border px-2.5 py-2 text-right text-[11.5px] font-bold text-muted">
-                      التاريخ
+                    <th className="border-b border-border px-2.5 py-2 text-start text-[11.5px] font-bold text-muted">
+                      {t('التاريخ')}
                     </th>
-                    <th className="border-b border-border px-2.5 py-2 text-right text-[11.5px] font-bold text-muted">
-                      البيان
+                    <th className="border-b border-border px-2.5 py-2 text-start text-[11.5px] font-bold text-muted">
+                      {t('البيان')}
                     </th>
-                    <th className="border-b border-border px-2.5 py-2 text-left text-[11.5px] font-bold text-muted">
-                      مدين (+)
+                    <th className="border-b border-border px-2.5 py-2 to-end text-[11.5px] font-bold text-muted">
+                      {t('مدين (+)')}
                     </th>
-                    <th className="border-b border-border px-2.5 py-2 text-left text-[11.5px] font-bold text-muted">
-                      دائن (-)
+                    <th className="border-b border-border px-2.5 py-2 to-end text-[11.5px] font-bold text-muted">
+                      {t('دائن (-)')}
                     </th>
-                    <th className="border-b border-border px-2.5 py-2 text-left text-[11.5px] font-bold text-muted">
-                      الرصيد
+                    <th className="border-b border-border px-2.5 py-2 to-end text-[11.5px] font-bold text-muted">
+                      {t('الرصيد')}
                     </th>
                   </tr>
                 </thead>
@@ -309,15 +310,15 @@ export function CustomersDebtView({
                   {stmtLoading ? (
                     <tr>
                       <td colSpan={5} className="px-2.5 py-4 text-center text-muted">
-                        جارٍ تحميل كشف الحساب...
+                        {t('جارٍ تحميل كشف الحساب...')}
                       </td>
                     </tr>
                   ) : stmtError ? (
-                    <tr><td colSpan={5} role="alert">تعذر تحميل الكشف. أغلق النافذة وأعد المحاولة.</td></tr>
+                    <tr><td colSpan={5} role="alert">{t('تعذر تحميل الكشف. أغلق النافذة وأعد المحاولة.')}</td></tr>
                   ) : stmtRows.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-2.5 py-4 text-center text-muted">
-                        لا توجد حركات مسجلة لهذه العملة بعد.
+                        {t('لا توجد حركات مسجلة لهذه العملة بعد.')}
                       </td>
                     </tr>
                   ) : (
@@ -327,13 +328,13 @@ export function CustomersDebtView({
                           <span className="num">{row.date}</span>
                         </td>
                         <td className="px-2.5 py-2">{row.description}</td>
-                        <td className="px-2.5 py-2 text-left">
+                        <td className="px-2.5 py-2 to-end">
                           <span className="num">{formatMoney(row.debit, stmtCurrency)}</span>
                         </td>
-                        <td className="px-2.5 py-2 text-left">
+                        <td className="px-2.5 py-2 to-end">
                           <span className="num">{formatMoney(row.credit, stmtCurrency)}</span>
                         </td>
-                        <td className="px-2.5 py-2 text-left">
+                        <td className="px-2.5 py-2 to-end">
                           <span className="num font-bold">
                             {formatMoney(row.balance, stmtCurrency)}
                           </span>
@@ -355,13 +356,13 @@ export function CustomersDebtView({
           setAddCustOpen(open);
           if (!open) setEditingCustomer(null);
         }}
-        title={editingCustomer ? `تعديل العميل — ${editingCustomer.name}` : 'إضافة عميل جديد'}
+        title={editingCustomer ? t('تعديل العميل — {0}', editingCustomer.name) : t('إضافة عميل جديد')}
         mode="modal"
         widthClassName="max-w-[440px]"
         contentId="customerModal"
         footer={
           <>
-            <Button onClick={() => setAddCustOpen(false)}>إلغاء</Button>
+            <Button onClick={() => setAddCustOpen(false)}>{t('إلغاء')}</Button>
             <Button
               id="saveCustomerBtn"
               variant="primary"
@@ -389,14 +390,14 @@ export function CustomersDebtView({
                 })
               }
             >
-              {editingCustomer ? 'حفظ التعديلات' : 'حفظ العميل'}
+              {editingCustomer ? t('حفظ التعديلات') : t('حفظ العميل')}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="ncName" className="text-[12.5px] font-semibold text-ink-2">
-            اسم العميل / المحل
+            {t('اسم العميل / المحل')}
           </label>
           <Input
             id="ncName"
@@ -408,14 +409,14 @@ export function CustomersDebtView({
         </div>
         <div className="flex flex-col gap-1">
           <label htmlFor="ncCity" className="text-[12.5px] font-semibold text-ink-2">
-            المدينة
+            {t('المدينة')}
           </label>
           <Input id="ncCity" value={city} onChange={(e) => setCity(e.target.value)} />
         </div>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="ncLimIqd" className="text-[12.5px] font-semibold text-ink-2">
-              سقف الائتمان (د.ع)
+              {t('سقف الائتمان (د.ع)')}
             </label>
             <Input
               id="ncLimIqd"
@@ -430,7 +431,7 @@ export function CustomersDebtView({
           </div>
           <div className="flex flex-col gap-1">
             <label htmlFor="ncLimUsd" className="text-[12.5px] font-semibold text-ink-2">
-              سقف الائتمان ($)
+              {t('سقف الائتمان ($)')}
             </label>
             <Input
               id="ncLimUsd"
@@ -456,8 +457,8 @@ export function CustomersDebtView({
         onOpenChange={(open) => {
           if (!open) setArchiveTarget(null);
         }}
-        title={archiveTarget ? `أرشفة العميل «${archiveTarget.name}»` : 'أرشفة عميل'}
-        body="سيتم إخفاء العميل من قائمة العملاء النشطين مع الاحتفاظ الكامل بكشف الحساب والفواتير السابقة."
+        title={archiveTarget ? t('أرشفة العميل «{0}»', archiveTarget.name) : t('أرشفة عميل')}
+        body={t('سيتم إخفاء العميل من قائمة العملاء النشطين مع الاحتفاظ الكامل بكشف الحساب والفواتير السابقة.')}
         onConfirm={async () => {
           if (archiveTarget && onArchiveCustomer) {
             await onArchiveCustomer(archiveTarget.id);

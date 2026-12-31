@@ -1,6 +1,7 @@
 import { ArrowUpLeft } from 'lucide-react';
 import { Card, CardTitle } from '@/components/ui/card';
 import type { WarehouseStockSummary } from '@/types/trade';
+import { t } from '@/lib/i18n';
 
 export interface WarehouseDistributionCardProps {
   warehouses: ReadonlyArray<WarehouseStockSummary>;
@@ -15,8 +16,8 @@ export function WarehouseDistributionCard({ warehouses, onOpen }: WarehouseDistr
   return (
     <Card className="distribution">
       <div className="chart-head">
-        <CardTitle>توزيع المخزون</CardTitle>
-        <button type="button" onClick={onOpen}>المخازن <ArrowUpLeft size={16}/></button>
+        <CardTitle>{t('توزيع المخزون')}</CardTitle>
+        <button type="button" onClick={onOpen}>{t('المخازن')} <ArrowUpLeft size={16}/></button>
       </div>
       <div className="stock-layout">
         <div className="stock-ring">
@@ -31,7 +32,7 @@ export function WarehouseDistributionCard({ warehouses, onOpen }: WarehouseDistr
                 pathLength="100" strokeDasharray={arc + ' ' + (100 - arc)} strokeDashoffset={-start}/>;
             })}
           </svg>
-          <strong className="num">{total.toLocaleString('en-US')}</strong>كرتون
+          <strong className="num">{total.toLocaleString('en-US')}</strong>{t('كرتون')}
         </div>
         <ul>
           {warehouses.map((wh, i) => (
@@ -42,7 +43,7 @@ export function WarehouseDistributionCard({ warehouses, onOpen }: WarehouseDistr
               <span className="num">{wh.percent}%</span>
             </li>
           ))}
-          {!warehouses.length && <li>لا توجد مخازن لعرضها.</li>}
+          {!warehouses.length && <li>{t('لا توجد مخازن لعرضها.')}</li>}
         </ul>
       </div>
     </Card>

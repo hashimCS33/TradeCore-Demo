@@ -4,6 +4,7 @@ import { formatCompactAmount } from '@/lib/format';
 import { filterLedgerEntries } from '@/lib/validation';
 import { cn } from '@/lib/utils';
 import type { LedgerEntry, LedgerFilterTab } from '@/types/trade';
+import { t, type MessageKey } from '@/lib/i18n';
 
 export interface LedgerTableProps {
   entries: ReadonlyArray<LedgerEntry>;
@@ -13,7 +14,7 @@ export interface LedgerTableProps {
   onSearchChange: (q: string) => void;
 }
 
-const TABS: ReadonlyArray<{ id: LedgerFilterTab; label: string }> = [
+const TABS: ReadonlyArray<{ id: LedgerFilterTab; label: MessageKey }> = [
   { id: 'all', label: 'جميع الحركات' },
   { id: 'iqd', label: 'دينار' },
   { id: 'usd', label: 'دولار' },
@@ -32,8 +33,8 @@ export function LedgerTable({
   return (
     <Card className="ledger">
       <div className="list-tools">
-        <h2>سجل الحركات</h2>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="تصفية دفتر الحركات">
+        <h2>{t('سجل الحركات')}</h2>
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t('تصفية دفتر الحركات')}>
           {TABS.map((tab) => {
             const selected = activeTab === tab.id;
             return (
@@ -49,20 +50,20 @@ export function LedgerTable({
                     : 'border-transparent bg-transparent text-muted hover:text-ink',
                 )}
               >
-                {tab.label}
+                {t(tab.label)}
               </button>
             );
           })}
         </div>
         <label htmlFor="dashSearch" className="sr-only">
-          بحث في الحركات
+          {t('بحث في الحركات')}
         </label>
         <input
           id="dashSearch"
           type="search"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="العميل أو رقم الفاتورة   /"
+          placeholder={t('العميل أو رقم الفاتورة   /')}
           className="w-[220px] max-w-full rounded-[var(--radius-control)] border border-border-strong bg-surface px-2.5 py-1.5 text-[12.5px] text-ink placeholder:text-muted"
         />
       </div>
@@ -71,31 +72,31 @@ export function LedgerTable({
         className="w-full overflow-x-auto"
         tabIndex={0}
         role="region"
-        aria-label="جدول الحركات اليومية"
+        aria-label={t('جدول الحركات اليومية')}
       >
         <table id="dashTable" className="w-full border-collapse text-[13px]">
           <thead>
             <tr>
-              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                المرجع
+              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                {t('المرجع')}
               </th>
-              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                العميل والمخزن
+              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                {t('العميل والمخزن')}
               </th>
-              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                العملة
+              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                {t('العملة')}
               </th>
-              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                الإجمالي
+              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                {t('الإجمالي')}
               </th>
-              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                نسبة التسديد
+              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                {t('نسبة التسديد')}
               </th>
-              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-left text-[11.5px] font-bold text-muted">
-                المتبقي (ذمة)
+              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 to-end text-[11.5px] font-bold text-muted">
+                {t('المتبقي (ذمة)')}
               </th>
-              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-right text-[11.5px] font-bold text-muted">
-                الحالة
+              <th className="whitespace-nowrap border-b border-border bg-surface px-3.5 py-2.5 text-start text-[11.5px] font-bold text-muted">
+                {t('الحالة')}
               </th>
             </tr>
           </thead>
@@ -104,8 +105,8 @@ export function LedgerTable({
               <tr id="dashNoMatchRow">
                 <td colSpan={7} className="px-4 py-5 text-center text-muted">
                   {entries.length
-                    ? 'لا توجد حركات مطابقة لمعايير البحث أو التصفية.'
-                    : 'لا توجد حركات بعد. ستظهر هنا فواتير البيع فور ترحيلها.'}
+                    ? t('لا توجد حركات مطابقة لمعايير البحث أو التصفية.')
+                    : t('لا توجد حركات بعد. ستظهر هنا فواتير البيع فور ترحيلها.')}
                 </td>
               </tr>
             ) : (
@@ -115,15 +116,15 @@ export function LedgerTable({
                   data-row="entry"
                   className="border-b border-border last:border-b-0 hover:bg-surface-sub"
                 >
-                  <td data-label="المرجع" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-col="reference" data-label={t('المرجع')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     <span className="num font-bold">{entry.id}</span>
                     {entry.overrideApproved && (
-                      <Badge tone="warn" className="mr-1.5">
-                        تجاوز معتمد
+                      <Badge tone="warn" className="ms-1.5">
+                        {t('تجاوز معتمد')}
                       </Badge>
                     )}
                   </td>
-                  <td data-label="العميل والمخزن" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-label={t('العميل والمخزن')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     <span className="inline-flex items-center gap-2">
                       <span
                         className="inline-grid h-6 w-6 shrink-0 place-items-center rounded-[var(--radius-control)] border border-border bg-surface-sub text-[11px] font-bold text-ink-2"
@@ -136,15 +137,15 @@ export function LedgerTable({
                       </span>
                     </span>
                   </td>
-                  <td data-label="العملة" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-label={t('العملة')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     <Badge tone={entry.currency === 'USD' ? 'usd' : 'iqd'}>
-                      {entry.currency === 'USD' ? 'USD' : 'د.ع'}
+                      {entry.currency === 'USD' ? 'USD' : t('د.ع')}
                     </Badge>
                   </td>
-                  <td data-label="الإجمالي" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                  <td data-label={t('الإجمالي')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                     <span className="num">{formatCompactAmount(entry.total, entry.currency)}</span>
                   </td>
-                  <td data-label="نسبة التسديد" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-label={t('نسبة التسديد')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     <div className="flex min-w-[108px] items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-border">
                         <div
@@ -161,7 +162,7 @@ export function LedgerTable({
                       <span className="num">{entry.paidPercent}%</span>
                     </div>
                   </td>
-                  <td data-label="المتبقي" className="whitespace-nowrap px-3.5 py-2.5 text-left align-middle">
+                  <td data-label={t('المتبقي')} className="whitespace-nowrap px-3.5 py-2.5 to-end align-middle">
                     <span
                       className={cn(
                         'num',
@@ -172,7 +173,7 @@ export function LedgerTable({
                       {formatCompactAmount(entry.remaining, entry.currency)}
                     </span>
                   </td>
-                  <td data-label="الحالة" className="whitespace-nowrap px-3.5 py-2.5 align-middle">
+                  <td data-label={t('الحالة')} className="whitespace-nowrap px-3.5 py-2.5 align-middle">
                     <Badge tone={entry.statusTone} dot>
                       {entry.statusLabel}
                     </Badge>

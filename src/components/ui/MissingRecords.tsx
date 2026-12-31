@@ -1,6 +1,7 @@
 import { ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { t } from '@/lib/i18n';
 
 export interface MissingRecordsProps {
   title: string;
@@ -15,7 +16,7 @@ export function MissingRecords({ title, missing }: MissingRecordsProps) {
       <div className="no-records p-6" role="status">
         <ListChecks size={26} aria-hidden="true" />
         <strong className="text-[16px] text-ink">{title}</strong>
-        <span>يلزم أولاً: {missing.map((m) => m.label).join('، ')}.</span>
+        <span>{t('يلزم أولاً:')} {missing.map((m) => m.label).join(t('، '))}.</span>
         <div className="flex flex-wrap justify-center gap-2">
           {missing.map(({ label, onAdd }) => onAdd && <Button key={label} onClick={onAdd}>{label}</Button>)}
         </div>

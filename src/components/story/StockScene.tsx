@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { storyMedia } from './media';
+import { t } from '@/lib/i18n';
 
 const WAREHOUSES = { main: 'المخزن الرئيسي', karada: 'مخزن الكرادة' } as const;
 type WarehouseId = keyof typeof WAREHOUSES;
@@ -18,23 +19,23 @@ export function StockScene() {
   return (
     <section className="story-stock" aria-labelledby="stockTitle">
       <div className="story-panel">
-        <h2 id="stockTitle">كل كرتونة لها مكان</h2>
-        <p>وصلت شحنة. اختر المخزن واستلمها، فيتغيّر رصيده وحده.</p>
+        <h2 id="stockTitle">{t('كل كرتونة لها مكان')}</h2>
+        <p>{t('وصلت شحنة. اختر المخزن واستلمها، فيتغيّر رصيده وحده.')}</p>
 
         <fieldset className="story-warehouses">
-          <legend>المخزن</legend>
+          <legend>{t('المخزن')}</legend>
           {(Object.keys(WAREHOUSES) as WarehouseId[]).map((id) => (
             <label key={id}>
               <input type="radio" name="storyWarehouse" checked={warehouse === id} onChange={() => setWarehouse(id)} />
-              <span>{WAREHOUSES[id]}</span>
+              <span>{t(WAREHOUSES[id])}</span>
             </label>
           ))}
         </fieldset>
 
-        <p className="story-product">زيت طعام 1.5 لتر</p>
+        <p className="story-product">{t('زيت طعام 1.5 لتر')}</p>
         <p className="story-count" aria-live="polite">
           <output id="storyStock" key={stock}>{stock}</output>
-          <span>كرتونة في {WAREHOUSES[warehouse]}</span>
+          <span>{t('كرتونة في')} {t(WAREHOUSES[warehouse])}</span>
         </p>
 
         <div className="story-actions">
@@ -45,15 +46,15 @@ export function StockScene() {
             disabled={receivedBy !== null}
             onClick={() => setReceivedBy(warehouse)}
           >
-            {receivedBy ? 'تم استلام الشحنة' : `استلم ${SHIPMENT} كرتونة`}
+            {receivedBy ? t('تم استلام الشحنة') : t('استلم {0} كرتونة', SHIPMENT)}
           </button>
           {receivedBy && (
             <button type="button" id="storyReset" className="story-button" onClick={() => setReceivedBy(null)}>
-              أعد المثال
+              {t('أعد المثال')}
             </button>
           )}
         </div>
-        <p className="story-note">بيانات تجريبية. كل صندوق في الرسم = {PER_BOX} كرتونة.</p>
+        <p className="story-note">{t('بيانات تجريبية. كل صندوق في الرسم =')} {PER_BOX} {t('كرتونة.')}</p>
       </div>
 
       <div className="story-stage" aria-hidden="true">
