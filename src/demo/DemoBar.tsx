@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { FlaskConical, RotateCcw } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { isPersistent, resetDb } from './storage';
+import { isModeChange, isPersistent, resetDemo, useDemoMode } from './storage';
 
 const RESET_NOTICE = 'tradecore-demo:reset-done';
 
@@ -17,6 +17,7 @@ function takeResetNotice(): boolean {
 
 /** Always-visible demo indicator, shown above every screen of the demo build. */
 export function DemoBar() {
+  const mode = useDemoMode();
   const [confirming, setConfirming] = React.useState(false);
   const [justReset, setJustReset] = React.useState(false);
 
@@ -29,36 +30,48 @@ export function DemoBar() {
     return () => window.clearTimeout(timer);
   }, [justReset]);
 
+  // Another tab deleted or replaced the data: what this tab shows no longer exists.
+  React.useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (isModeChange(event)) window.location.reload();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const about = mode === 'scratch' ? 'بدأت من الصفر' : 'كل البيانات وهمية';
   const reset = () => {
-    resetDb();
+    resetDemo();
     try {
       sessionStorage.setItem(RESET_NOTICE, '1');
     } catch {
       // Without storage the reset still happens; only the confirmation line is lost.
     }
-    // A reload also drops half-typed invoices that refer to the old records.
-    window.location.reload();
+    // A full load also drops half-typed invoices that refer to the old records.
+    window.location.assign('/login');
   };
 
   return (
     <aside id="demoBar" className="print-hide" aria-label="النسخة التجريبية">
       <strong><FlaskConical size={15} aria-hidden="true" />نسخة تجريبية</strong>
       <span className="demo-bar-note" role="status">
-        {justReset
-          ? 'تمت إعادة البيانات التجريبية إلى حالتها الأصلية.'
+        {justReset && !mode
+          ? 'حُذفت بياناتك من هذا المتصفح. اختر كيف تريد أن تبدأ من جديد.'
           : isPersistent()
-            ? 'كل البيانات وهمية، وتعديلاتك محفوظة في متصفحك فقط.'
-            : 'كل البيانات وهمية. متصفحك يمنع التخزين، فستضيع تعديلاتك عند إغلاق الصفحة.'}
+            ? `${about}، وتعديلاتك محفوظة في متصفحك فقط.`
+            : `${about}. متصفحك يمنع التخزين، فستضيع تعديلاتك عند إغلاق الصفحة أو تحديثها.`}
       </span>
-      <button type="button" id="resetDemoBtn" onClick={() => setConfirming(true)}>
-        <RotateCcw size={14} aria-hidden="true" />إعادة ضبط البيانات
-      </button>
+      {mode && (
+        <button type="button" id="resetDemoBtn" onClick={() => setConfirming(true)}>
+          <RotateCcw size={14} aria-hidden="true" />إعادة ضبط التجربة
+        </button>
+      )}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title="إعادة ضبط البيانات التجريبية"
-        body="ستُحذف كل الفواتير والسجلات التي أضفتها أو عدّلتها في هذا المتصفح، وتعود البيانات التجريبية الأصلية. لا يمكن التراجع عن ذلك."
-        confirmLabel="إعادة الضبط"
+        title="إعادة ضبط التجربة"
+        body="ستُحذف كل بياناتك المحفوظة في هذا المتصفح، وتعود إلى شاشة اختيار طريقة البدء. لا يمكن التراجع عن ذلك."
+        confirmLabel="حذف البيانات وإعادة الضبط"
         onConfirm={reset}
       />
     </aside>

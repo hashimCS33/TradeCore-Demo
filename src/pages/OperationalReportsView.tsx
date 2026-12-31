@@ -2,6 +2,7 @@ import { Download } from 'lucide-react';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyRows } from '@/components/ui/TableTools';
 import { downloadCsvFile } from '@/lib/csvExport';
 import { formatMoney, salesFilterInputs, salesPeriodTag } from '@/lib/format';
 import type { BackendOperationalReportsDto, SalesProfitPeriod } from '@/lib/tradeApi';
@@ -298,6 +299,7 @@ export function OperationalReportsView({
                 </tr>
               </thead>
               <tbody>
+                {!reports.supplierPayables.length && <EmptyRows columns={3} filtered={false} />}
                 {reports.supplierPayables.map((s) => (
                   <tr key={s.supplierId} className="border-b border-border last:border-b-0 hover:bg-surface-sub">
                     <td className="px-3.5 py-2.5 font-semibold text-ink">{s.supplierName}</td>

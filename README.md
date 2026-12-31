@@ -3,8 +3,18 @@
 An interactive demo of TradeCore, a wholesale and warehouse management app for Iraqi traders: Arabic, right-to-left,
 with separate Iraqi dinar and US dollar ledgers.
 
-Everything runs in the visitor's browser. There is no server, database or account, all the data is fictional, and
-each visitor's changes stay in their own browser until they press «إعادة ضبط البيانات».
+Everything runs in the visitor's browser. There is no server, database or account.
+
+## Two ways to start
+
+A welcome screen asks each visitor how to begin:
+
+- **Seeded demo**: a fictional wholesale company with realistic data.
+- **Start from scratch**: an empty business. Every balance is zero and nothing is listed; the visitor adds warehouses,
+  products, suppliers and customers, then trades in dinars and dollars.
+
+The choice and every change stay in the visitor's own browser. «إعادة ضبط التجربة», in the bar above every screen,
+deletes them after a confirmation and returns to the welcome screen.
 
 ## Run it
 
@@ -26,7 +36,8 @@ variables are needed.
 
 - `src/demo/engine.ts`: a mock API that applies the business rules (stock, average cost, credit limits, roles, returns)
 - `src/demo/seed.ts`: the fictional data, dated relative to today
-- `src/demo/storage.ts`: each visitor's copy, in `localStorage`
+- `src/demo/storage.ts`: each visitor's chosen mode and copy of the data, in `localStorage`
+- `src/demo/ModeSelectView.tsx`: the welcome screen
 - `src/pages`, `src/components`: the interface
 
 The three roles are for exploring the interface; they are not a security boundary.

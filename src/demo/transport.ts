@@ -4,7 +4,7 @@
  */
 import type { AuthUserDto } from '@/lib/apiClient';
 import { dispatch, Problem, type DemoResult } from './engine';
-import { loadDb, loadSession, saveDb, saveSession } from './storage';
+import { getDemoMode, loadDb, loadSession, saveDb, saveSession } from './storage';
 import { DEMO_USERS } from './users';
 
 const PREFIX = '/api/v1';
@@ -28,8 +28,9 @@ function answer(method: string, path: string, body: any, idempotencyKey?: string
     return { status: 200, body: { user, csrfToken: CSRF_TOKEN } };
   }
 
+  const mode = getDemoMode();
   const user = currentUser();
-  if (!user) throw new Problem(401, 'غير مصرح', 'يرجى الدخول إلى النسخة التجريبية أولاً.');
+  if (!mode || !user) throw new Problem(401, 'غير مصرح', 'يرجى الدخول إلى النسخة التجريبية أولاً.');
   if (path === '/auth/me') return { status: 200, body: user };
   if (path === '/auth/logout') {
     saveSession(null);
@@ -37,14 +38,14 @@ function answer(method: string, path: string, body: any, idempotencyKey?: string
   }
 
   const now = Date.now();
-  const db = loadDb(now);
+  const db = loadDb(mode, now);
   const result = dispatch({ db, role: user.role, now, newId }, { method, path, body, idempotencyKey });
   if (method !== 'GET') {
     db.touched = true;
     try {
       saveDb(db);
     } catch {
-      throw new Problem(507, 'امتلأت مساحة التخزين', 'امتلأت مساحة التخزين المتاحة في المتصفح ولم تُحفظ العملية. استخدم «إعادة ضبط البيانات» للبدء من جديد.');
+      throw new Problem(507, 'امتلأت مساحة التخزين', 'امتلأت مساحة التخزين المتاحة في المتصفح ولم تُحفظ العملية. استخدم «إعادة ضبط التجربة» للبدء من جديد.');
     }
   }
   return result;

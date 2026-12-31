@@ -1,8 +1,13 @@
 /** Each visitor's private copy of the demo, kept in this browser only. */
-import { baghdadDate, DB_VERSION, type DemoDb } from './engine';
+import { useSyncExternalStore } from 'react';
+import { baghdadDate, DB_VERSION, emptyDb, type DemoDb } from './engine';
 import { createSeed } from './seed';
 
+/** How the visitor chose to start: with the sample business, or with an empty one. */
+export type DemoMode = 'seeded' | 'scratch';
+
 const DB_KEY = 'tradecore-demo:db';
+const MODE_KEY = 'tradecore-demo:mode';
 const SESSION_KEY = 'tradecore-demo:session';
 
 // Used when the browser refuses storage (blocked cookies, some private modes): the demo still works,
@@ -42,17 +47,53 @@ function parseDb(raw: string | null): DemoDb | null {
   }
 }
 
-/** Always read from storage, so two open tabs never overwrite each other's changes. */
-export function loadDb(now: number): DemoDb {
-  const saved = parseDb(read(DB_KEY));
-  if (saved && (saved.touched || saved.seededOn === baghdadDate(now))) return saved;
-  const seed = createSeed(now);
-  saveDb(seed);
-  return seed;
+const createDb = (mode: DemoMode, now: number) => (mode === 'scratch' ? emptyDb(baghdadDate(now)) : createSeed(now));
+
+/** Null until the visitor chooses how to start, and again after a reset. */
+export function getDemoMode(): DemoMode | null {
+  const mode = read(MODE_KEY);
+  return mode === 'seeded' || mode === 'scratch' ? mode : null;
 }
 
-export function resetDb(): void {
+// Work saved before there was a choice of mode was done on the sample data. Keep it.
+if (!getDemoMode() && parseDb(read(DB_KEY))?.touched) write(MODE_KEY, 'seeded');
+
+const modeListeners = new Set<() => void>();
+const announceMode = () => modeListeners.forEach((listener) => listener());
+const subscribeMode = (listener: () => void) => {
+  modeListeners.add(listener);
+  return () => void modeListeners.delete(listener);
+};
+export const useDemoMode = () => useSyncExternalStore(subscribeMode, getDemoMode);
+
+/** True for a `storage` event that means another tab reset the demo or started it again. */
+export const isModeChange = (event: StorageEvent) => event.key === MODE_KEY || event.key === null;
+
+/** Replaces whatever was stored with a fresh database for the chosen mode. */
+export function startDemo(mode: DemoMode, now = Date.now()): void {
+  saveDb(createDb(mode, now));
+  write(MODE_KEY, mode);
+  announceMode();
+}
+
+/**
+ * Always read from storage, so two open tabs never overwrite each other's changes.
+ * Untouched sample data is renewed each day; an empty business stays as the visitor left it.
+ */
+export function loadDb(mode: DemoMode, now: number): DemoDb {
+  const saved = parseDb(read(DB_KEY));
+  if (saved && (mode === 'scratch' || saved.touched || saved.seededOn === baghdadDate(now))) return saved;
+  const fresh = createDb(mode, now);
+  saveDb(fresh);
+  return fresh;
+}
+
+/** Deletes everything this visitor stored: the data, the chosen mode and the session. */
+export function resetDemo(): void {
   erase(DB_KEY);
+  erase(SESSION_KEY);
+  erase(MODE_KEY);
+  announceMode();
 }
 
 export const loadSession = () => read(SESSION_KEY);

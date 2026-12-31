@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { CheckCircle2, FileText, X, CalendarDays, RefreshCw, ListChecks } from 'lucide-react';
+import { FileText, CalendarDays, RefreshCw, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Toast } from '@/components/ui/toast';
 import { ApiError, apiClient, type AuthUserDto } from '@/lib/apiClient';
@@ -10,6 +10,7 @@ import { createLatestGuard } from '@/lib/latestOnly';
 import type { StocktakeDrafts } from '@/lib/stocktakeDraft';
 import {
   canCreateSalesOrReceipts,
+  canManageCatalog,
   canManagePurchases,
   canViewPurchasesHub,
   canViewSalesHub,
@@ -24,6 +25,7 @@ import {
   apiCreatePurchase,
   apiCreateSale,
   apiCreateSupplier,
+  apiCreateWarehouse,
   apiPurchaseAction,
   apiRecordReceipt,
   apiRecordSupplierPayment,
@@ -42,7 +44,9 @@ import {
   type SalesProfitPeriod,
 } from '@/lib/tradeApi';
 import { cn } from '@/lib/utils';
+import { ModeSelectView } from '@/demo/ModeSelectView';
 import { SignInView } from '@/demo/SignInView';
+import { getDemoMode, useDemoMode } from '@/demo/storage';
 import type {
   Currency,
   LedgerFilterTab,
@@ -111,7 +115,11 @@ export function DashboardPilotPage() {
   const [activeSection, setActiveSection] = React.useState<NavSectionId>('dashboard');
   const [salesSubTab, setSalesSubTab] = React.useState<SalesSubTab>('invoices');
   const [purchasesSubTab, setPurchasesSubTab] = React.useState<PurchasesSubTab>('invoices');
-  const [onboardingDismissed, setOnboardingDismissed] = React.useState(true);
+  const demoMode = useDemoMode();
+  // «جرّب النظام الآن» goes straight in as the owner; without a chosen mode it asks for that first.
+  const [enterAsOwner, setEnterAsOwner] = React.useState(false);
+  // Null until the visitor opens or closes the list: then it is open only while an empty business is being set up.
+  const [quickStart, setQuickStart] = React.useState<boolean | null>(null);
   // Invoice builders mount on first use and then stay mounted (hidden), so a draft and its
   // idempotency key survive a visit to another tab or section. Posting discards the builder,
   // so the next invoice starts from freshly loaded data.
@@ -250,11 +258,15 @@ export function DashboardPilotPage() {
       const res = await apiClient.login(email, password);
       resetSession();
       setAuthUser(res.user);
+      setEnterAsOwner(false);
+      setQuickStart(null);
       setActiveSection('dashboard');
       setSalesSubTab('invoices');
       goToRoute('/app');
       await loadWorkspace(res.user);
-      showToast(`مرحباً ${res.user.fullName} — جرّب بحرية، فكل البيانات هنا وهمية.`);
+      showToast(
+        `مرحباً ${res.user.fullName} — ${getDemoMode() === 'scratch' ? 'نشاطك التجاري جاهز لتبدأ بناءه.' : 'جرّب بحرية، فكل البيانات هنا وهمية.'}`,
+      );
       return { ok: true };
     } catch (err) {
       return { ok: false, error: formatApiError(err) };
@@ -307,8 +319,15 @@ export function DashboardPilotPage() {
             <LandingPageView
               isDark={isDark}
               onToggleTheme={toggleTheme}
-              onGoToLogin={() => goToRoute('/login')}
-              onEnterDemo={() => void handleSignIn(DEMO_OWNER_EMAIL, '')}
+              onGoToLogin={() => {
+                setEnterAsOwner(false);
+                goToRoute('/login');
+              }}
+              onEnterDemo={() => {
+                if (demoMode) return void handleSignIn(DEMO_OWNER_EMAIL, '');
+                setEnterAsOwner(true);
+                goToRoute('/login');
+              }}
             />
           </React.Suspense>
         </>
@@ -318,7 +337,16 @@ export function DashboardPilotPage() {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-canvas text-ink">
         <Toast message={toastMsg} />
-        <SignInView onSignIn={handleSignIn} onBackToLanding={() => goToRoute('/')} />
+        {demoMode && !enterAsOwner ? (
+          <SignInView onSignIn={handleSignIn} onBackToLanding={() => goToRoute('/')} />
+        ) : (
+          <ModeSelectView
+            onStarted={() => {
+              if (enterAsOwner) void handleSignIn(DEMO_OWNER_EMAIL, '').finally(() => setEnterAsOwner(false));
+            }}
+            onBackToLanding={() => goToRoute('/')}
+          />
+        )}
       </main>
     );
   }
@@ -336,7 +364,9 @@ export function DashboardPilotPage() {
   const {
     KpiCards,
     LedgerTable,
+    MissingRecords,
     QuickReceiptModal,
+    QuickStart,
     WarehouseDistributionCard,
     WeeklySalesChart,
     AppShell,
@@ -387,6 +417,59 @@ export function DashboardPilotPage() {
       tone: w.tone,
     };
   });
+
+  const openInventory = () => setActiveSection('inventory');
+  const openCustomers = () => {
+    setActiveSection('sales');
+    setSalesSubTab('customers');
+  };
+  const openSuppliers = () => {
+    setActiveSection('purchases');
+    setPurchasesSubTab('invoices');
+  };
+  const canStock = canManageCatalog(authUser.role);
+  const canBuy = canManagePurchases(authUser.role);
+  const canSell = canCreateSalesOrReceipts(authUser.role);
+  // What is still missing before the first invoice of each kind can be written.
+  const missingCatalog = [
+    ...(warehouses.length ? [] : [{ label: 'إضافة مخزن', onAdd: canStock ? openInventory : undefined }]),
+    ...(products.length ? [] : [{ label: 'إضافة صنف', onAdd: canStock ? openInventory : undefined }]),
+  ];
+  const missingForSale = [
+    ...missingCatalog,
+    ...(customers.length ? [] : [{ label: 'إضافة عميل', onAdd: openCustomers }]),
+  ];
+  const missingForPurchase = [
+    ...missingCatalog,
+    ...(suppliers.length ? [] : [{ label: 'إضافة مورد', onAdd: openSuppliers }]),
+  ];
+  const setupSteps = [
+    ...(canStock
+      ? [
+          { label: 'إضافة مخزن', done: warehouses.length > 0, onOpen: openInventory },
+          { label: 'إضافة الأصناف', done: products.length > 0, onOpen: openInventory },
+        ]
+      : []),
+    ...(canBuy
+      ? [
+          { label: 'إضافة مورد', done: suppliers.length > 0, onOpen: openSuppliers },
+          { label: 'استلام بضاعة بفاتورة شراء', done: purchases.length > 0, onOpen: handleOpenNewPurchase },
+        ]
+      : []),
+    ...(canSell
+      ? [
+          { label: 'إضافة عميل', done: customers.length > 0, onOpen: openCustomers },
+          { label: 'إصدار أول فاتورة بيع', done: salesInvoices.length > 0, onOpen: handleOpenNewSale },
+        ]
+      : []),
+  ];
+  const tourSteps = [
+    { label: 'مراجعة الأصناف والمخازن', done: true, onOpen: openInventory },
+    ...(canSell ? [{ label: 'إصدار فاتورة بيع بالجملة', done: true, onOpen: handleOpenNewSale }] : []),
+    { label: 'متابعة الذمم وصافي الربح', done: true, onOpen: () => setActiveSection('reports') },
+  ];
+  const settingUp = demoMode === 'scratch' && setupSteps.some((step) => !step.done);
+  const quickStartOpen = quickStart ?? settingUp;
 
   const handleSubmitSale = async (params: {
     customerId: string;
@@ -466,7 +549,7 @@ export function DashboardPilotPage() {
         onToggleTheme={toggleTheme}
         onOpenReceipt={() => setReceiptOpen(true)}
         onOpenSales={handleOpenNewSale}
-        activeWarehouseName={warehouses[0]?.name ?? 'المخزن الرئيسي'}
+        activeWarehouseName={warehouses[0]?.name ?? (snapshot ? 'لا توجد مخازن بعد' : 'المخزن الرئيسي')}
         userName={authUser.fullName}
         userEmail={authUser.email}
         onOpenCustomers={() => { setActiveSection('sales'); setSalesSubTab('customers'); window.scrollTo(0, 0); }}
@@ -554,7 +637,7 @@ export function DashboardPilotPage() {
                     <p><CalendarDays size={15} />{new Intl.DateTimeFormat('ar-IQ-u-nu-latn', { dateStyle: 'full', timeZone: 'Asia/Baghdad' }).format(new Date())}</p>
                   </div>
                   <div className="print-hide flex items-center gap-2">
-                    <Button aria-expanded={!onboardingDismissed} onClick={() => setOnboardingDismissed(v => !v)}>
+                    <Button aria-expanded={quickStartOpen} onClick={() => setQuickStart(!quickStartOpen)}>
                       <ListChecks size={17}/> بداية سريعة
                     </Button>
                     <Button size="icon" aria-label="تحديث البيانات" title="تحديث البيانات" disabled={refreshing} onClick={() => void loadWorkspace(authUser)}>
@@ -563,49 +646,12 @@ export function DashboardPilotPage() {
                   </div>
                 </div>
 
-                {!onboardingDismissed && (
-                  <div
-                    id="onboardingChecklist"
-                    className="print-hide flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-primary/25 bg-primary-soft/50 px-4 py-3"
-                  >
-                    <div className="flex flex-wrap items-center gap-4 text-[12.5px]">
-                      <span className="font-extrabold text-primary">بداية العمل السريعة:</span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveSection('inventory')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-ink hover:text-primary"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                        <span>1. مراجعة الأصناف والمخازن</span>
-                      </button>
-                      {canCreateSalesOrReceipts(authUser.role) && (
-                        <button
-                          type="button"
-                          onClick={handleOpenNewSale}
-                          className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-ink hover:text-primary"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                          <span>2. إصدار فاتورة بيع بالجملة</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setActiveSection('reports')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-ink hover:text-primary"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                        <span>3. متابعة الذمم وصافي الربح</span>
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="إخفاء قائمة البداية السريعة"
-                      onClick={() => setOnboardingDismissed(true)}
-                      className="cursor-pointer rounded p-1 text-muted hover:text-ink"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
+                {quickStartOpen && (
+                  <QuickStart
+                    title={settingUp ? 'جهّز نشاطك التجاري:' : 'بداية العمل السريعة:'}
+                    steps={settingUp ? setupSteps : tourSteps}
+                    onDismiss={() => setQuickStart(false)}
+                  />
                 )}
 
                 <KpiCards dashboard={dashboard} overLimitCount={overLimitCount} />
@@ -749,17 +795,21 @@ export function DashboardPilotPage() {
 
             {saleBuilderOpened && canCreateSalesOrReceipts(authUser.role) && (
               <div hidden={!saleBuilderActive}>
-                <SalesInvoiceBuilder
-                  catalog={products}
-                  customers={customers}
-                  warehouses={warehouses}
-                  userRole={authUser.role}
-                  onSubmitSale={handleSubmitSale}
-                  onSuccessNavigate={() => {
-                    setSaleBuilderOpened(false);
-                    setSalesSubTab('invoices');
-                  }}
-                />
+                {missingForSale.length > 0 ? (
+                  <MissingRecords title="لا يمكن إصدار فاتورة بيع بعد" missing={missingForSale} />
+                ) : (
+                  <SalesInvoiceBuilder
+                    catalog={products}
+                    customers={customers}
+                    warehouses={warehouses}
+                    userRole={authUser.role}
+                    onSubmitSale={handleSubmitSale}
+                    onSuccessNavigate={() => {
+                      setSaleBuilderOpened(false);
+                      setSalesSubTab('invoices');
+                    }}
+                  />
+                )}
               </div>
             )}
 
@@ -883,16 +933,20 @@ export function DashboardPilotPage() {
 
             {purchaseBuilderOpened && canViewPurchasesHub(authUser.role) && (
               <div hidden={!purchaseBuilderActive}>
-                <PurchaseInvoiceBuilder
-                  catalog={products}
-                  suppliers={suppliers}
-                  warehouses={warehouses}
-                  onSubmitPurchase={handleSubmitPurchase}
-                  onSuccessNavigate={() => {
-                    setPurchaseBuilderOpened(false);
-                    setPurchasesSubTab('invoices');
-                  }}
-                />
+                {missingForPurchase.length > 0 ? (
+                  <MissingRecords title="لا يمكن تسجيل فاتورة شراء بعد" missing={missingForPurchase} />
+                ) : (
+                  <PurchaseInvoiceBuilder
+                    catalog={products}
+                    suppliers={suppliers}
+                    warehouses={warehouses}
+                    onSubmitPurchase={handleSubmitPurchase}
+                    onSuccessNavigate={() => {
+                      setPurchaseBuilderOpened(false);
+                      setPurchasesSubTab('invoices');
+                    }}
+                  />
+                )}
               </div>
             )}
 
@@ -902,6 +956,17 @@ export function DashboardPilotPage() {
                 warehouses={warehouses}
                 userRole={authUser.role}
                 drafts={stocktakeDraftsRef.current}
+                onAddWarehouse={async (params) => {
+                  try {
+                    const created = await apiCreateWarehouse(params);
+                    void loadWorkspace(authUser);
+                    showToast(`تمت إضافة المخزن «${created.name}» بنجاح.`);
+                    return true;
+                  } catch (err) {
+                    showToast(formatApiError(err));
+                    return false;
+                  }
+                }}
                 onAddProduct={async (params) => {
                   try {
                     await apiCreateProduct({

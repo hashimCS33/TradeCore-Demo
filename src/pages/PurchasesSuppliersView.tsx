@@ -192,7 +192,7 @@ export function PurchasesSuppliersView({
         </div>
         <div className="print-hide flex flex-wrap gap-2">
           {allowManagePurchases && <Button onClick={openAddSupplierModal}>+ إضافة مورد</Button>}
-          {allowSupplierPayment && <Button onClick={() => setSupPayOpen(true)}>+ دفعة لمورد</Button>}
+          {allowSupplierPayment && <Button disabled={!suppliers.length} onClick={() => setSupPayOpen(true)}>+ دفعة لمورد</Button>}
           {allowManagePurchases && (
             <Button variant="primary" onClick={onOpenNewPurchase}>
               + فاتورة شراء

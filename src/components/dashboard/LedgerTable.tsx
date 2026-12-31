@@ -103,7 +103,9 @@ export function LedgerTable({
             {filtered.length === 0 ? (
               <tr id="dashNoMatchRow">
                 <td colSpan={7} className="px-4 py-5 text-center text-muted">
-                  لا توجد حركات مطابقة لمعايير البحث أو التصفية.
+                  {entries.length
+                    ? 'لا توجد حركات مطابقة لمعايير البحث أو التصفية.'
+                    : 'لا توجد حركات بعد. ستظهر هنا فواتير البيع فور ترحيلها.'}
                 </td>
               </tr>
             ) : (

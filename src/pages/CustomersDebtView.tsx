@@ -120,7 +120,7 @@ export function CustomersDebtView({
         </div>
         <div className="print-hide flex flex-wrap gap-2">
           {allowCustomerWrite && <Button onClick={openAddCustomerModal}>+ إضافة عميل</Button>}
-          <Button onClick={() => setStmtCustomer(customers[0] ?? null)}>كشف حساب عميل (A4)</Button>
+          <Button disabled={!customers.length} onClick={() => setStmtCustomer(customers[0] ?? null)}>كشف حساب عميل (A4)</Button>
           {allowCustomerWrite && (
             <Button variant="primary" onClick={onOpenReceipt}>
               + تسجيل سند قبض

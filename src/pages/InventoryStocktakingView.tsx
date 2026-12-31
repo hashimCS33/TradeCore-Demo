@@ -1,5 +1,6 @@
 import { EmptyRows, TableTools, useRowSearch } from '@/components/ui/TableTools';
 import * as React from 'react';
+import { AddWarehouseDialog } from '@/components/inventory/AddWarehouseDialog';
 import { useSingleFlight } from '@/lib/singleFlight';
 import {
   findStaleCounts,
@@ -33,6 +34,7 @@ export interface InventoryStocktakingViewProps {
   warehouses: ReadonlyArray<Warehouse>;
   userRole?: string;
   drafts: StocktakeDrafts;
+  onAddWarehouse: (params: { name: string; location: string }) => Promise<boolean>;
   onAddProduct: (params: {
     idempotencyKey: string;
     name: string;
@@ -74,6 +76,7 @@ export function InventoryStocktakingView({
   warehouses,
   userRole = 'Owner',
   drafts,
+  onAddWarehouse,
   onAddProduct,
   onUpdateProduct,
   onArchiveProduct,
@@ -88,6 +91,7 @@ export function InventoryStocktakingView({
       (!catalog.filter || (catalog.filter === 'low' ? low : total === 0));
   });
   const allowCatalogWrite = canManageCatalog(userRole);
+  const [warehouseOpen, setWarehouseOpen] = React.useState(false);
   const [prodModalOpen, setProdModalOpen] = React.useState(false);
   const [editingProduct, setEditingProduct] = React.useState<Product | null>(null);
   const [archiveTarget, setArchiveTarget] = React.useState<Product | null>(null);
@@ -140,7 +144,7 @@ export function InventoryStocktakingView({
     { warehouseId: '', counts: {}, edited: {} },
   );
   const { counts: stocktakeCounts, bookVersions } = stocktakeDraft;
-  const hasStocktakeSnapshot = stocktakeDraft.warehouseId === stocktakeWhId && bookVersions !== undefined;
+  const hasStocktakeSnapshot = stocktakeWhId !== '' && stocktakeDraft.warehouseId === stocktakeWhId && bookVersions !== undefined;
   const staleCounts = hasStocktakeSnapshot ? findStaleCounts(stocktakeDraft, products, stocktakeWhId) : [];
   const [stAttempted, setStAttempted] = React.useState(false);
 
@@ -260,8 +264,9 @@ export function InventoryStocktakingView({
         {allowCatalogWrite && (
           <div className="print-hide flex flex-wrap gap-2">
             <Button onClick={() => document.getElementById('stocktake-sheet')?.scrollIntoView()}>ورقة الجرد</Button>
+            <Button id="addWarehouseBtn" onClick={() => setWarehouseOpen(true)}>+ إضافة مخزن</Button>
             <Button onClick={openAddProductModal}>+ إضافة صنف</Button>
-            <Button variant="primary" onClick={() => setTransferOpen(true)}>
+            <Button variant="primary" disabled={warehouses.length < 2 || !products.length} onClick={() => setTransferOpen(true)}>
               + تحويل بين المخازن
             </Button>
           </div>
@@ -451,6 +456,7 @@ export function InventoryStocktakingView({
                 </tr>
               </thead>
               <tbody>
+                {!products.length && <EmptyRows columns={4} filtered={false} />}
                 {products.map((p, idx) => {
                   const bookQty = getProductStock(p, stocktakeWhId);
                   const rawCount = stocktakeCounts[p.id] ?? String(bookQty);
@@ -546,6 +552,8 @@ export function InventoryStocktakingView({
           </div>
         </CardContent>
       </Card>
+
+      <AddWarehouseDialog open={warehouseOpen} onOpenChange={setWarehouseOpen} onAddWarehouse={onAddWarehouse} />
 
       {/* Stocktake Review & Approval Modal */}
       <AppDialog

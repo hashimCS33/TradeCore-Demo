@@ -92,7 +92,7 @@ export function QuickReceiptModal({
           <span className="text-[11.5px] text-muted">حماية تلقائية من تكرار السند</span>
           <div className="flex gap-2">
             <Button onClick={() => onOpenChange(false)}>إلغاء</Button>
-            <Button variant="primary" disabled={submitting} onClick={handleSubmit}>
+            <Button variant="primary" disabled={submitting || !customer} onClick={handleSubmit}>
               {submitting ? 'جارٍ الحفظ...' : 'حفظ السند'}
             </Button>
           </div>
@@ -117,6 +117,7 @@ export function QuickReceiptModal({
         </select>
       </div>
 
+      {!customer && <p role="status" className="m-0 text-[12.5px] font-semibold text-muted">لا يوجد عملاء بعد. أضف عميلاً من قسم المبيعات والعملاء أولاً.</p>}
       {customer && <div className="balance-note">الرصيد الحالي للعميل<strong className="num">{formatMoney(currency === 'USD' ? customer.usdBal : customer.iqdBal, currency)}</strong></div>}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
