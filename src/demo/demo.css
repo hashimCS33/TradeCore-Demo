@@ -1,0 +1,31 @@
+/* The bar is fixed, so everything that sticks to the top of the window moves down by its height. */
+:root { --demo-bar: 40px; }
+@media screen {
+  body { padding-top: var(--demo-bar); }
+  html body #appSidebar, html body #appTopbar, html body .home-header { top: var(--demo-bar); }
+  html body .rail-art { height: clamp(0px, 100vh - 790px, 126px); }
+  html body .invoice-editor .sticky { top: calc(90px + var(--demo-bar)); }
+  html body .workspace, html body main.min-h-screen, html body #view-auth { min-height: calc(100dvh - var(--demo-bar)); }
+  :where(button,input,select,textarea,[tabindex]) { scroll-margin-block: 130px 90px; }
+}
+#demoBar {
+  position: fixed; inset: 0 0 auto; z-index: 40; height: var(--demo-bar); padding-inline: 2.2vw;
+  display: flex; align-items: center; gap: 14px; background: #ffdf9e; color: #3d2703; font-size: 13px;
+}
+#demoBar strong { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; white-space: nowrap; }
+.demo-bar-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#demoBar > button {
+  margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; height: 100%; padding-inline: 12px;
+  font-weight: 700; white-space: nowrap;
+}
+#demoBar > button:hover { background: #3d270318; }
+#demoBar :focus-visible { outline-color: #3d2703; outline-offset: -3px; }
+.demo-roles { display: grid; gap: 12px; }
+.demo-roles > button:not(.demo-back) { min-height: 64px; justify-content: flex-start; gap: 14px; padding-inline: 18px; font-size: 16px; text-align: start; }
+.demo-roles small { display: block; font-size: 13px; font-weight: 500; }
+.demo-back { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--color-primary); }
+.demo-back:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+  #demoBar { gap: 8px; padding-inline: 12px 0; }
+  .demo-bar-note { position: absolute; width: 1px; height: 1px; clip-path: inset(100%); }
+}

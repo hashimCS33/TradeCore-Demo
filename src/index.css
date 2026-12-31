@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #007469;
+  --color-primary-fill: #00776b;
+  --color-primary-hover: #005e56;
+  --color-primary-ink: #fff;
+  --color-primary-soft: #def6ef;
+  --color-canvas: #f4f7f9;
+  --color-surface: #fff;
+  --color-surface-sub: #f5f8fa;
+  --color-border: #dfe6eb;
+  --color-border-strong: #c6d1da;
+  --color-ink: #132b37;
+  --color-ink-2: #354e5a;
+  --color-muted: #576d79;
+  --color-rail: #102934;
+  --color-rail-muted: #9ab4bf;
+  --color-rail-ink: #f5fffe;
+  --color-ok: #087355;
+  --color-ok-soft: #e2f7ec;
+  --color-warn: #96500b;
+  --color-warn-soft: #fff2d9;
+  --color-danger: #b02d43;
+  --color-danger-soft: #feebee;
+  --color-danger-fill: #b52643;
+  --color-iqd-bg: #dff5ef;
+  --color-iqd-ink: #006858;
+  --color-usd-bg: #e9efff;
+  --color-usd-ink: #3355aa;
+  --color-chart-grid: #d7e4e9;
+  --color-chart-text: #536b79;
+  --color-chart-iqd: #009d8b;
+  --color-chart-usd: #5477e2;
+  --color-toast-bg: #102934;
+  --color-toast-ink: #fff;
+  --font-heading: Cairo, Tahoma, sans-serif;
+  --font-body: Cairo, Tahoma, sans-serif;
+  --font-num: "Segoe UI", Arial, Cairo, sans-serif;
+  --radius-panel: 14px;
+  --radius-control: 9px;
+  --shadow-card: 0 2px 3px #142c3604, 0 5px 12px -10px #142c3612;
+  --shadow-elevated: 0 22px 80px -20px #02182059, 0 4px 16px #02182014;
+}
+
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --color-canvas: #0b1921;
+    --color-surface: #122630;
+    --color-surface-sub: #192f3b;
+    --color-border: #28414d;
+    --color-border-strong: #405b69;
+    --color-ink: #f2f8fa;
+    --color-ink-2: #d1dfe6;
+    --color-muted: #a3bac7;
+    --color-rail: #0b202b;
+    --color-primary: #51dfc2;
+    --color-primary-fill: #00796d;
+    --color-primary-hover: #006456;
+    --color-primary-soft: #133c3b;
+    --color-ok: #67e6b2;
+    --color-ok-soft: #133f36;
+    --color-warn: #ffc073;
+    --color-warn-soft: #463421;
+    --color-danger: #ff98aa;
+    --color-danger-soft: #472631;
+    --color-iqd-bg: #123f3e;
+    --color-iqd-ink: #78f2d9;
+    --color-usd-bg: #243956;
+    --color-usd-ink: #b0caff;
+    --color-chart-grid: #2b4653;
+    --color-chart-text: #acc0ca;
+    --color-chart-iqd: #47d7b6;
+    --color-chart-usd: #779cff;
+    --color-toast-bg: #254855;
+    --shadow-card: 0 2px 4px #0610191a;
+  }
+}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  display: inline-block;
+}
+
+.skip-link {
+  position: absolute;
+  top: -48px;
+  right: 16px;
+  z-index: 100;
+  background: var(--color-primary-fill);
+  color: var(--color-primary-ink);
+  padding: 8px 14px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  html.dark,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    max-width: none !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .print-hide,
+  .skip-link,
+  #appSidebar,
+  #appTopbar,
+  #mobileMenuPanel,
+  #mobileOverlay,
+  #toastBanner {
+    display: none !important;
+  }
+
+  body:has(.print-document-dialog) #root {
+    display: none !important;
+  }
+
+  .print-document-dialog {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    /* Tailwind centres dialogs with `translate`; the minifier folds a plain override away. */
+    --tw-translate-x: 0 !important;
+    --tw-translate-y: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-document-body,
+  .overflow-x-auto,
+  .overflow-y-auto {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  main,
+  #main-content {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tfoot {
+    display: table-footer-group !important;
+  }
+
+  tr,
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

@@ -1,0 +1,85 @@
+.overview-head, .chart-head, .chart-head button, .overview-head p, .metrics h2, .chart-readout { display: flex; align-items: center; gap: 8px; }
+.overview-head, .chart-head { justify-content: space-between; }
+.overview-head p { margin-top: 3px; font-weight: 600; }
+.metrics, .charts { display: grid; gap: 16px; }
+.metrics { grid-template-columns: repeat(4,minmax(0,1fr)); position: relative; }
+.metrics article { background: var(--color-surface); border: 1px solid var(--color-border); padding: 16px 19px; border-radius: var(--radius-panel); box-shadow: var(--shadow-card); }
+.metrics h2 { font-size: 14px; font-weight: 700; color: var(--color-ink-2); }
+.metrics h2 svg { padding: 7px; width: 34px; height: 34px; border-radius: 10px; color: var(--color-primary); background: var(--color-primary-soft); stroke-width: 2; }
+.metrics article:nth-child(2) svg { color: var(--color-usd-ink); background: var(--color-usd-bg); }
+.metrics article:nth-child(3) svg { color: var(--color-warn); background: var(--color-warn-soft); }
+.metrics article:nth-child(4) svg { color: var(--color-ink-2); background: var(--color-surface-sub); }
+.metrics article > div { margin-top: 9px; font-weight: 700; line-height: 1.4; }
+.metrics bdi { font: 700 clamp(23px,1.94vw,32px)/1.35 var(--font-num); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.metrics small { margin-inline-start: 3px; font-size: 13px; color: var(--color-muted); font-weight: 600; }
+.metrics p { margin-top: 5px; font-size: 13px; font-weight: 700; }
+.metrics p bdi { font-weight: 600; font-size: 16px; color: var(--color-usd-ink); }
+.metrics p small { font: 600 11px var(--font-num); color: var(--color-usd-ink); }
+.credit-count { grid-column: 1/-1; font-size: 13px; font-weight: 700; }
+.credit-count.text-muted { position: absolute; width: 1px; height: 1px; clip-path: inset(100%); overflow: hidden; }
+.charts { grid-template-columns: minmax(0,1.32fr) minmax(0,1fr); }
+.charts article { padding: 15px 20px 20px; }
+.chart-head { min-height: 40px; }
+.chart-head h2, .ledger h2 { font-size: 16px; font-weight: 800; }
+.switcher { display: flex; direction: ltr; }
+.switcher button { padding: 0 13px; font-family: var(--font-num); }
+.chart-readout { margin: 6px 0 18px; color: var(--color-muted); font-size: 12px; }
+.chart-readout bdi { font-family: var(--font-num); }
+.chart-readout strong { font-size: 16px; color: var(--color-ink); }
+#salesChart { position: relative; height: 134px; margin: 0 0 29px 46px; display: flex; font-size: 12px; color: var(--color-chart-text); --bar: var(--color-chart-iqd); }
+#salesChart[data-currency=USD] { --bar: var(--color-chart-usd); }
+.scale { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.scale div { border-bottom: 1px dashed var(--color-chart-grid); position: relative; }
+.scale span { position: absolute; right: calc(100% + 9px); transform: translateY(-50%); font: 12px var(--font-num); }
+#salesChart button { flex: 1; min-width: 0; position: relative; display: flex; align-items: end; justify-content: center; }
+#salesChart button:hover, #salesChart button:focus-visible { background: var(--color-surface-sub); }
+#salesChart button i { width: 53%; max-width: 44px; min-height: 2px; background-color: var(--bar); opacity: .62; border-radius: 6px 6px 0 0; transition: height .25s,opacity .15s; }
+#salesChart button[aria-pressed=true] { color: var(--color-ink); font-weight: 700; }
+#salesChart button[aria-pressed=true] i { opacity: 1; }
+#salesChart button span { position: absolute; top: calc(100% + 8px); font-weight: 600; }
+.distribution button { color: var(--color-primary); font-weight: 700; font-size: 13px; }
+.distribution button:hover { text-decoration: underline; }
+.stock-layout { display: flex; gap: 8%; align-items: center; min-height: 210px; }
+.stock-ring { width: 40%; max-width: 180px; position: relative; aspect-ratio: 1; display: grid; align-content: center; text-align: center; color: var(--color-muted); font-size: 12px; }
+.stock-ring svg { position: absolute; width: 100%; transform: rotate(-90deg); stroke-width: 12; fill: none; }
+.stock-ring strong { font-size: 25px; color: var(--color-ink); line-height: 1.3; }
+.stock-layout ul { flex: 1; min-width: 0; max-height: 214px; overflow-y: auto; }
+.stock-layout li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 7px; padding: 8px 0; font-weight: 600; }
+.stock-layout li + li { border-top: 1px solid var(--color-border); }
+.stock-layout i { width: 9px; height: 9px; border-radius: 3px; }
+.stock-layout bdi { grid-column: span 2; font-size: 13px; overflow-wrap: anywhere; }
+.stock-layout li span:first-of-type { grid-column: 2; }
+.stock-layout li span:last-child { font-size: 12px; color: var(--color-muted); }
+.ledger .list-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 15px 18px; }
+.ledger [role=group] { margin-inline-start: auto; }
+.ledger [aria-pressed=true] { background: var(--color-primary-soft); color: var(--color-primary); border-color: transparent; }
+.ledger [aria-pressed] { min-height: 34px; font-size: 13px; }
+.ledger .party { display: grid; white-space: normal; min-width: 155px; }
+.party small { color: var(--color-muted); font-size: 11.5px; }
+@media (min-width: 1500px) { .stock-layout { gap: 10%; padding-inline: 5%; } }
+@media (min-width: 1024px) and (max-width: 1219px), (max-width: 920px) {
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .charts { grid-template-columns: minmax(0,1fr); }
+  .stock-layout { justify-content: space-evenly; min-height: 0; gap: 6%; }
+  .stock-layout ul { max-width: 60%; }
+  .stock-ring { max-width: 154px; }
+  .stock-layout li { padding-block: 6px; }
+}
+@media (max-width: 700px) {
+  #view-dashboard { gap: 14px; }
+  .overview-head button { padding: 6px 9px; font-size: 12px; }
+  .metrics article { padding: 11px; }
+  .metrics h2 { font-size: 12px; gap: 6px; }
+  .metrics h2 svg { padding: 5px; width: 26px; height: 26px; border-radius: 7px; }
+  .metrics bdi { font-size: 20px; }
+  .metrics p bdi { font-size: 14px; }
+  .metrics small { font-size: 11px; }
+  .charts article { padding: 12px 13px 16px; }
+  .chart-head h2 { font-size: 14px; }
+  .switcher button { padding-inline: 9px; }
+  #salesChart { margin-left: 36px; height: 115px; font-size: 10px; }
+  .scale span { font-size: 10px; right: calc(100% + 5px); }
+  .ledger .list-tools { gap: 9px; padding: 13px; }
+  .ledger [role=group] { margin: 0; order: 3; }
+  .ledger [aria-pressed] { font-size: 12px; padding-inline: 7px; }
+}
